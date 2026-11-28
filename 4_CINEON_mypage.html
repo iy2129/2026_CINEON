@@ -125,8 +125,8 @@
                                             </div>
                                         </div>
                                         <p class="mypage-followers">
-                                            <span>팔로워 <strong>0</strong></span>
-                                            <span>팔로잉 <strong>1</strong></span>
+                                            <a href="#followers">팔로워 <strong>0</strong></a>
+                                            <a href="#following">팔로잉 <strong class="mypage-following-count">1</strong></a>
                                         </p>
                                     </div>
                                 </div>
@@ -229,6 +229,25 @@
                             <ul class="mypage-ratings-list"></ul>
                         </section>
                     </div>
+
+                    <section class="mypage-follow-view" aria-label="팔로우 목록" hidden>
+                        <a href="#home" class="mypage-follow-back">‹ 마이페이지</a>
+                        <nav class="mypage-follow-tabs" aria-label="팔로우 목록">
+                            <h2><a href="#followers">팔로워 <span>0</span></a></h2>
+                            <h2><a href="#following">팔로잉 <span class="mypage-following-count">1</span></a></h2>
+                        </nav>
+                        <p class="mypage-follow-empty" role="status"></p>
+                        <ul class="mypage-follow-list" aria-label="팔로잉 계정" hidden>
+                            <li>
+                                <span class="mypage-follow-avatar" aria-hidden="true">C</span>
+                                <div class="mypage-follow-account">
+                                    <strong>CINE:ON</strong>
+                                    <span>영화 소식을 전하는 시네온</span>
+                                </div>
+                                <button type="button" class="mypage-follow-button" aria-label="CINE:ON 팔로우 취소">팔로잉</button>
+                            </li>
+                        </ul>
+                    </section>
 
                     <section class="mypage-service-view" aria-labelledby="mypage-service-title" hidden>
                         <h2 id="mypage-service-title"></h2>

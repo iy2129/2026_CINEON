@@ -11,6 +11,33 @@ const ratingsLink = document.querySelector(".mypage-rating-stat a");
 const heartsHeading = document.getElementById("mypage-activity-wishes-title");
 const heartsLink = document.querySelector(".mypage-heart-stat a");
 const mypageLogo = document.querySelector(".logo");
+const followView = document.querySelector(".mypage-follow-view");
+const followTabs = document.querySelectorAll(".mypage-follow-tabs a");
+const followList = document.querySelector(".mypage-follow-list");
+const followEmpty = document.querySelector(".mypage-follow-empty");
+const followButton = document.querySelector(".mypage-follow-button");
+const followingCounts = document.querySelectorAll(".mypage-following-count");
+const followUsername = localStorage.getItem(authSessionKey);
+const followStorageKey = "cineon-follow-official-" + followUsername;
+let isFollowing = !followUsername || localStorage.getItem(followStorageKey) !== "false";
+
+function updateFollowing() {
+    for (const count of followingCounts) {
+        count.textContent = isFollowing ? "1" : "0";
+    }
+    followButton.textContent = isFollowing ? "팔로잉" : "팔로우";
+    followButton.setAttribute("aria-label", isFollowing ? "CINE:ON 팔로우 취소" : "CINE:ON 팔로우");
+    followButton.classList.toggle("is-following", isFollowing);
+}
+
+followButton.addEventListener("click", function () {
+    isFollowing = !isFollowing;
+    if (followUsername) {
+        localStorage.setItem(followStorageKey, String(isFollowing));
+    }
+    // 현재 목록에서 바로 다시 팔로우할 수 있도록 이 행을 남긴다.
+    updateFollowing();
+});
 
 new ResizeObserver(function () {
     const { right } = mypageLogo.getBoundingClientRect();
@@ -20,6 +47,10 @@ new ResizeObserver(function () {
 
 function renderMypageRoute() {
     const hash = window.location.hash;
+    const showFollowers = hash === "#followers";
+    const showFollowing = hash === "#following";
+    const showFollow = showFollowers || showFollowing;
+    const enteringFollow = showFollow && followView.hidden;
     const showHearts = hash === "#hearts";
     const tabHash = showHearts ? "#activity" : hash;
     const activeLink = mypageLinks.find(function (link) {
@@ -40,7 +71,18 @@ function renderMypageRoute() {
         }
     }
 
-    profileView.hidden = showService;
+    profileView.hidden = showService || showFollow;
+    followView.hidden = !showFollow;
+    followList.hidden = !showFollowing || !isFollowing;
+    followEmpty.hidden = !showFollow || !followList.hidden;
+    followEmpty.textContent = showFollowers ? "아직 팔로워가 없어요." : "아직 팔로잉하는 계정이 없어요.";
+    for (const tab of followTabs) {
+        if (tab.hash === hash) {
+            tab.setAttribute("aria-current", "location");
+        } else {
+            tab.removeAttribute("aria-current");
+        }
+    }
     serviceView.hidden = !showService;
     ratingsSection.hidden = !showRatings;
     mypageTabBar.hidden = showRatings;
@@ -61,7 +103,10 @@ function renderMypageRoute() {
         tab.tabIndex = selected ? 0 : -1;
         document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected || showRatings;
     }
-    if (showRatings || showHearts) {
+    if (enteringFollow) {
+        followView.querySelector("[aria-current]").focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+    } else if (showRatings || showHearts) {
         const heading = showRatings ? ratingsHeading : heartsHeading;
         heading.focus({ preventScroll: true });
         heading.scrollIntoView();
@@ -102,6 +147,7 @@ mypageTabBar.addEventListener("keydown", function (event) {
 });
 
 window.addEventListener("hashchange", renderMypageRoute);
+updateFollowing();
 renderMypageRoute();
 
 const genreList = document.querySelector(".mypage-genres");

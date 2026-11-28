@@ -99,16 +99,13 @@ body.mypage-page {
     color: #626262;
     font-size: 14px;
     line-height: 1.5;
-    text-decoration: underline transparent;
-    text-underline-offset: 4px;
-    transition: color 160ms ease, text-decoration-color 160ms ease;
+    transition: color 160ms ease;
 }
 
 .mypage-menu a:hover,
 .mypage-menu a:focus-visible,
 .mypage-menu a[aria-current="location"] {
     color: #400f0b;
-    text-decoration-color: currentColor;
 }
 
 .mypage-content {
@@ -233,21 +230,111 @@ body.mypage-page {
     color: #292929;
 }
 
-.mypage-followers > span + span {
-    display: inline-flex;
+.mypage-followers a {
+    color: #292929;
+}
+
+.mypage-followers > a + a {
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid #d4cecc;
+}
+
+.mypage-followers a,
+.mypage-follow-view a {
+    text-decoration: none;
+}
+
+.mypage-follow-view {
+    max-width: 640px;
+}
+
+.mypage-follow-back {
+    color: #626262;
+}
+
+.mypage-follow-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 18px;
+}
+
+.mypage-follow-tabs h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.mypage-follow-tabs a {
+    display: inline-block;
+    padding: 8px 0;
+    color: #707070;
+    font-weight: 500;
+}
+
+.mypage-follow-tabs a[aria-current] {
+    color: #292929;
+    font-weight: 700;
+}
+
+.mypage-follow-tabs a span {
+    margin-inline-start: 3px;
+    font-size: 0.72em;
+}
+
+.mypage-follow-empty {
+    padding: 24px 0;
+    color: #626262;
+}
+
+.mypage-follow-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mypage-follow-list li {
+    display: flex;
     align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e4dedb;
 }
 
-.mypage-followers > span + span::before {
-    content: "";
-    width: 1px;
-    height: 0.9em;
-    margin-inline-end: 10px;
-    background: #d4cecc;
+.mypage-follow-avatar {
+    display: grid;
+    flex: 0 0 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    background: #292929;
+    color: white;
+    font-weight: 700;
 }
 
-.mypage-followers > span + span strong {
-    margin-inline-start: 0.25em;
+.mypage-follow-account {
+    flex: 1;
+}
+
+.mypage-follow-account > span {
+    display: block;
+    color: #626262;
+    font-size: 14px;
+}
+
+.mypage-follow-button {
+    min-width: 68px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: #a92330;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.mypage-follow-button.is-following {
+    background: #f0edeb;
+    color: #424242;
 }
 
 .mypage-profile-stats {
@@ -307,8 +394,6 @@ body.mypage-page {
 .mypage-profile-stats a[aria-current],
 .mypage-benefits a:hover {
     color: #400f0b;
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 .mypage-profile-stats a:focus-visible::after,
@@ -695,8 +780,6 @@ body.mypage-page {
 
 .mypage-panel a:hover {
     color: #400f0b;
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 .mypage-activity-section {
