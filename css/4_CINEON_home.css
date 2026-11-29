@@ -1057,3 +1057,22 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.curation-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.event-card:hover .event-image img {
+  opacity: 0.8;
+}
+
+.event-card:hover .event-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.notice-card:hover .notice-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

@@ -1025,3 +1025,7 @@ main .event-period {
 .movie-media-original[hidden] {
     display: none;
 }
+
+.person-name:hover {
+    text-decoration: underline;
+}
