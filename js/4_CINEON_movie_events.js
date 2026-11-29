@@ -753,8 +753,6 @@ function renderMovieDetail(movie) {
     }
     renderMovieMedia(info);
 
-    movieMain.querySelector(".movie-review-write").href =
-        "4_CINEON_myreview.html?movie=" + encodeURIComponent(movie.id) + "&edit=1";
     movieMain.querySelector(".share-button").addEventListener("click", function () {
         window.prompt("아래 주소를 복사해서 공유해 보세요.", window.location.href);
     });
