@@ -28,7 +28,6 @@ fetch("data/4_CINEON_data.json")
         movies = result.movies;
         theaters = result.theaters;
         schedules = result.schedules;
-        addDemoSchedule(schedules);
         return fetch("data/4_CINEON_history.json");
     })
     .then(response => response.json())
@@ -364,9 +363,9 @@ function makeTimeItem(schedule, start, movie) {
 
     let icon = "";
     if (start < 600) {
-        icon = '<span class="sun">☀</span> ';
+        icon = '<span class="time-tag sun">조조</span>';
     } else if (start >= 1320) {
-        icon = '<span class="moon">☾</span> ';
+        icon = '<span class="time-tag moon">심야</span>';
     }
 
     let badge = "";

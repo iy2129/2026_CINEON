@@ -506,3 +506,7 @@
     color: inherit;
     text-decoration: underline;
 }
+
+.my-required {
+    color: #bb2a1c;
+}

@@ -1,6 +1,5 @@
 const week_names = ["일", "월", "화", "수", "목", "금", "토"];
-const solo_rate = 0.3;
-const solo_minutes = 20;
+const cancel_minutes = 20;
 
 function twoDigits(num) {
     if (num < 10) {
@@ -54,25 +53,6 @@ function ageText(age) {
 
 function ageIcon(age, size) {
     return `<img class="age" src="${ageFile(age)}" alt="${ageText(age)}" width="${size}" height="${size}">`;
-}
-
-function addDemoSchedule(list) {
-    const now = new Date();
-    let start = now.getHours() * 60 + now.getMinutes() + 15;
-    start = Math.ceil(start / 5) * 5;
-    if (start >= 24 * 60) {
-        return;
-    }
-    list.push({
-        id: "demo-seomyeon",
-        movie: "chiikawa",
-        theater: "seomyeon",
-        days: ["평일", "토", "일"],
-        start: toTime(start),
-        screen: "8관(시연)",
-        seats: 48,
-        sold: ["A1", "A2", "A3", "A4", "B2", "B3", "B6", "B7", "C1", "C4", "C5", "C8", "D1", "D3", "D4", "D6", "D7", "E1", "E2", "E4", "E5", "E6", "E7", "E8", "F3", "F4", "F5", "F6"]
-    });
 }
 
 const people_labels = { adult: "일반", teen: "청소년", elder: "경로", senior: "우대" };

@@ -290,7 +290,7 @@
                             </div>
                             <div class="my-field">
                                 <label for="profile-name">닉네임</label>
-                                <input type="text" id="profile-name" required>
+                                <input type="text" id="profile-name">
                             </div>
                             <div class="my-field">
                                 <label for="profile-new">새 비밀번호</label>
@@ -301,7 +301,7 @@
                                 <input type="password" id="profile-confirm">
                             </div>
                             <div class="my-field">
-                                <label for="profile-current">현재 비밀번호</label>
+                                <label for="profile-current">현재 비밀번호 <span class="my-required" aria-hidden="true">*</span></label>
                                 <input type="password" id="profile-current" required>
                             </div>
                             <p class="my-msg" id="profile-msg" role="status"></p>
@@ -317,7 +317,7 @@
                         </div>
                         <form class="my-form" id="leave-form">
                             <div class="my-field">
-                                <label for="leave-password">현재 비밀번호</label>
+                                <label for="leave-password">현재 비밀번호 <span class="my-required" aria-hidden="true">*</span></label>
                                 <input type="password" id="leave-password" autocomplete="current-password" required>
                             </div>
                             <label class="my-check"><input type="checkbox" id="leave-agree" required> 안내 내용을 확인했으며 탈퇴에 동의합니다.</label>

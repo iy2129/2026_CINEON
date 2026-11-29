@@ -85,7 +85,10 @@ function saveProfile(name, hash) {
 
 profile_form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const name = document.getElementById("profile-name").value;
+    let name = document.getElementById("profile-name").value;
+    if (!name) {
+        name = readAccount(getUser()).name;
+    }
     const new_password = document.getElementById("profile-new").value;
 
     if (new_password !== document.getElementById("profile-confirm").value) {
