@@ -177,7 +177,7 @@ function getUser() {
 
 function movieReviewHref(movieId) {
     if (movieId === "chiikawa" || movieId === "tazza") {
-        return (movieId === "chiikawa" ? "4_CINEON_movie01.html" : "4_CINEON_movie02.html") + "#movie-panel-reviews";
+        return "4_CINEON_movie.html?movie=" + encodeURIComponent(movieId) + "#movie-panel-reviews";
     }
     return "#";
 }
