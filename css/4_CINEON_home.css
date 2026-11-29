@@ -1,5 +1,6 @@
 .movie-section {
-  padding: 70px 24px 56px;
+  --review-section-gap: 64px;
+  padding: 70px 24px var(--review-section-gap);
   background: #fff;
 }
 
@@ -290,10 +291,6 @@
   box-sizing: border-box;
 }
 
-.exclusive-movies .heading-brand {
-  color: #d90000;
-}
-
 .movie-search {
   display: flex;
   align-items: center;
@@ -353,53 +350,6 @@
   min-width: 24px;
   height: 24px;
   margin-left: 12px;
-}
-
-.exclusive-movies {
-  margin-top: 20px;
-  margin-bottom: 60px;
-}
-
-.exclusive-movies .section-heading {
-  margin-bottom: 28px;
-}
-
-.exclusive-movies .movie-list {
-  gap: 20px;
-}
-
-.exclusive-movies .movie-card {
-  flex-basis: calc((100% - 80px) / 5);
-}
-
-.exclusive-movies .movie-title {
-  font-size: 16px;
-}
-
-.exclusive-movies .movie-overlay {
-  padding: 20px 18px;
-}
-
-.exclusive-movies .movie-summary {
-  margin: 4px 0;
-  font-size: 12px;
-}
-
-.exclusive-movies .movie-review {
-  gap: 8px;
-  padding-top: 12px;
-  font-size: 13px;
-}
-
-.exclusive-movies .movie-review strong {
-  font-size: 22px;
-}
-
-.exclusive-movies .age-rating {
-  bottom: 14px;
-  right: 14px;
-  width: 24px;
-  height: 24px;
 }
 
 .curation-section {
@@ -815,7 +765,7 @@
 }
 
 .review-section {
-  margin-top: 64px;
+  margin-top: var(--review-section-gap);
 }
 
 .review-header {
@@ -848,7 +798,7 @@
 }
 
 .review-slider {
-  margin-top: 0;
+  margin-block: 0;
 }
 
 .review-list {
@@ -1045,13 +995,11 @@
     font-size: 48px;
   }
 
-  .movie-list,
-  .exclusive-movies .movie-list {
+  .movie-list {
     gap: 16px;
   }
 
-  .movie-card,
-  .exclusive-movies .movie-card {
+  .movie-card {
     flex-basis: calc((100% - 16px) / 2);
   }
 }
