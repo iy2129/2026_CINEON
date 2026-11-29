@@ -409,5 +409,140 @@
       "kind": "관람권",
       "days": 14
     }
+  ],
+  "reviews": [
+    {
+      "id": "theater-walk",
+      "movie": "chiikawa",
+      "author": "극장산책",
+      "avatar": "images/4_movie01_02.jpg",
+      "rating": 4.5,
+      "text": "귀여운 표정에 웃다가 어느 순간 섬의 비밀이 궁금해졌다. 셋이 서로를 챙기는 장면이 특히 오래 남는다.",
+      "date": "2026-11-27",
+      "likes": 126,
+      "comments": 8
+    },
+    {
+      "id": "cineon-chiikawa",
+      "movie": "chiikawa",
+      "authorId": "mole",
+      "rating": 4.5,
+      "text": "섬의 풍경이 화면 가득 펼쳐지고, 친구들이 서로를 챙기는 장면이 오래 남아요.",
+      "date": "2026-11-26",
+      "likes": 21
+    },
+    {
+      "id": "capybara-chiikawa",
+      "movie": "chiikawa",
+      "authorId": "capybara",
+      "rating": 4,
+      "text": "섬라멘 나올 때마다 배고팠어요. 셋이 같이 돌아다니는 장면은 다시 보고 싶네요.",
+      "date": "2026-11-29",
+      "likes": 8
+    },
+    {
+      "id": "weekend-cinema",
+      "movie": "chiikawa",
+      "author": "주말극장",
+      "avatar": "images/4_movie01_03.jpg",
+      "rating": 4,
+      "text": "섬 풍경이 예뻐서 큰 화면으로 본 게 좋았다. 이야기 후반에는 생각보다 긴장되는 장면도 있었다.",
+      "date": "2026-11-29",
+      "likes": 14
+    },
+    {
+      "id": "small-popcorn",
+      "movie": "chiikawa",
+      "author": "작은팝콘",
+      "avatar": "images/4_movie01_04.jpg",
+      "rating": 5,
+      "text": "치이카와와 친구들이 서로 걱정해 주는 모습이 귀여웠다. 다 보고 나니 섬에서 먹던 라멘도 궁금해졌다.",
+      "date": "2026-11-25",
+      "likes": 39
+    },
+    {
+      "id": "film-note",
+      "movie": "tazza",
+      "author": "필름노트",
+      "avatar": "images/4_movie01_03.jpg",
+      "rating": 4,
+      "text": "패를 보여주기 전 배우들의 눈빛만으로도 긴장이 전해진다. 판이 뒤집히고 나서야 앞 장면들의 의미가 보였다.",
+      "date": "2026-11-28",
+      "likes": 98,
+      "comments": 5
+    },
+    {
+      "id": "cineon-tazza",
+      "movie": "tazza",
+      "authorId": "otter",
+      "rating": 4,
+      "text": "포커판에서 대사보다 배우들의 시선이 먼저 긴장을 만드는 순간들이 인상적이에요.",
+      "date": "2026-11-27",
+      "likes": 27
+    },
+    {
+      "id": "last-show",
+      "movie": "tazza",
+      "author": "막차극장",
+      "avatar": "images/4_movie02_02.jpg",
+      "rating": 3.5,
+      "text": "초반에는 인물 관계를 따라가기 바빴는데, 포커판이 본격적으로 시작되니 집중해서 봤다.",
+      "date": "2026-11-29",
+      "likes": 12
+    },
+    {
+      "id": "ending-credits",
+      "movie": "tazza",
+      "author": "엔딩크레딧",
+      "avatar": "images/4_movie02_03.jpg",
+      "rating": 4.5,
+      "text": "친구 사이의 질투가 배신으로 이어지는 과정이 인상적이었다. 마지막 판에서 오가는 눈빛이 특히 기억에 남는다.",
+      "date": "2026-11-26",
+      "likes": 51
+    },
+    {
+      "id": "odyssey-review-1",
+      "movie": "odyssey",
+      "author": "밤의스크린",
+      "avatar": "images/4_movie01_04.jpg",
+      "rating": 4.5,
+      "text": "거대한 전투보다 집으로 돌아가려는 마음이 더 크게 다가왔다. 바다 장면은 큰 화면에서 본 보람이 있었다.",
+      "date": "2026-11-26",
+      "likes": 84,
+      "comments": 4
+    },
+    {
+      "id": "whale-review-1",
+      "movie": "whale",
+      "author": "잠수하는고래",
+      "avatar": "images/4_movie02_02.jpg",
+      "rating": 4,
+      "text": "숨이 짧아지는 소리와 화면 밖의 움직임이 인상적이었다. 조용한 장면에서도 괜히 자세를 고쳐 앉게 된다.",
+      "date": "2026-11-27",
+      "likes": 63,
+      "comments": 3
+    },
+    {
+      "id": "guardians-review-1",
+      "movie": "guardians",
+      "author": "도트수집가",
+      "avatar": "images/4_movie02_03.jpg",
+      "rating": 4.5,
+      "text": "게임 속 무대 뒤에서 일하는 사람들을 따라가는 발상이 재미있다. 익숙한 게임 화면을 다시 보게 되는 영화.",
+      "date": "2026-11-29",
+      "likes": 51,
+      "comments": 2
+    },
+    {
+      "id": "lookback-review-1",
+      "movie": "lookback",
+      "author": "연필자국",
+      "avatar": "images/4_movie02_04.jpg",
+      "rating": 5,
+      "text": "말보다 그림으로 마음을 건네는 두 사람이 좋았다. 책상에 앉아 무언가를 다시 그리고 싶어지는 영화.",
+      "date": "2026-11-25",
+      "likes": 47,
+      "comments": 6
+    }
   ]
 }

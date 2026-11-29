@@ -67,6 +67,9 @@ function makeMovieCard(movie, rank, status) {
         });
         like.dataset.wishPoster = movie.poster;
     }
+    actions.querySelector(".btn-booking").addEventListener("click", function () {
+    localStorage.setItem("cineon_selectedMovie", movie.id);
+    });
     card.appendChild(actions);
     return card;
 }
@@ -154,14 +157,54 @@ const reviewSlider = document.querySelector(".review-slider");
 const reviewMore = document.querySelector(".review-more");
 const showReviews = setupSlider(reviewSlider, makeReviewCard);
 
-// Fetch로 외부 JSON을 불러온 뒤 DOM에 카드를 추가합니다.
-fetch("data/4_CINEON_movies.json")
-    .then(function (response) {
-        if (response.ok) {
-            return response.json();
+function likeText(likes) {
+    if (likes >= 1000) {
+        return Math.round(likes / 100) / 10 + "k";
+    }
+    return String(likes);
+}
+
+function makeHomeMovie(movie, reviews) {
+    let review = null;
+    for (const item of reviews) {
+        if (item.movie === movie.id && review === null) {
+            review = {
+                author: item.author,
+                avatar: item.avatar,
+                rating: item.rating,
+                text: item.text,
+                daysAgo: daysAgo(item.date),
+                likes: item.likes,
+                comments: item.comments
+            };
         }
-        throw new Error("영화 목록을 불러올 수 없습니다.");
+    }
+    let detail = movie.detail;
+    if (!detail) {
+        detail = "4_CINEON_timetable.html";
+    }
+    return {
+        id: movie.id,
+        title: movie.title,
+        poster: movie.poster,
+        detail: detail,
+        ageIcon: ageFile(movie.age),
+        ageLabel: ageText(movie.age),
+        summary: movie.summary,
+        rating: movie.rating,
+        likes: likeText(movie.likes),
+        releaseDate: movie.release,
+        status: movie.status,
+        review: review
+    };
+}
+
+let siteData = null;
+fetch("data/4_CINEON_data.json")
+    .then(function (response) {
+        return response.json();
     })
+<<<<<<< HEAD
     .then(function (movies) {
         const current = fillRanking(movies.now);
         const upcoming = movies.now.slice();
@@ -169,6 +212,28 @@ fetch("data/4_CINEON_movies.json")
             return new Date(first.releaseDate) - new Date(second.releaseDate);
         });
         const upcomingRanking = fillRanking(upcoming);
+=======
+    .then(function (data) {
+        siteData = data;
+        return fetch("data/4_CINEON_history.json");
+    })
+    .then(function (response) {
+        return response.json();
+    })
+    .then(function (history) {
+        setupSearch();
+        setupNearby(loadReservations(history.reservations));
+        const movies = { now: [] };
+        const upcoming = [];
+        for (const movie of siteData.movies) {
+            const homeMovie = makeHomeMovie(movie, history.reviews);
+            if (movie.status === "soon") {
+                upcoming.push(homeMovie);
+            } else {
+                movies.now.push(homeMovie);
+            }
+        }
+>>>>>>> b56854dcb04faa7add9ce86c8ad391a83f9b010b
 
         function updateRanking() {
             const status = document.querySelector('input[name="movie-status"]:checked').value;
@@ -197,3 +262,166 @@ fetch("data/4_CINEON_movies.json")
         showRanking([], "now", message);
         showReviews([], "", "관람평을 불러오지 못했습니다.");
     });
+
+for (const poster of document.querySelectorAll(".curation-section .movie-poster")) {
+    poster.addEventListener("click", () => {
+        localStorage.setItem("cineon_selectedMovie", poster.getAttribute("data-movie"));
+    });
+}
+
+const movie_input = document.getElementById("movie-search-input");
+const theater_input = document.getElementById("theater-search-input");
+const nearby_select = document.getElementById("nearby-theater");
+const nearby_list = document.getElementById("nearby-movies");
+const nearby_link = document.getElementById("nearby-theater-link");
+
+function searchMovie() {
+    const word = movie_input.value;
+    if (!word) {
+        alert("영화명을 입력해 주세요.");
+        movie_input.focus();
+        return;
+    }
+    for (const movie of siteData.movies) {
+        if (movie.title.indexOf(word) >= 0) {
+            if (movie.detail) {
+                location.href = movie.detail;
+            } else {
+                localStorage.setItem("cineon_selectedMovie", movie.id);
+                location.href = "4_CINEON_timetable.html";
+            }
+            return;
+        }
+    }
+    alert(`'${word}' 검색 결과가 없습니다.`);
+}
+
+function searchTheater() {
+    const word = theater_input.value;
+    if (!word) {
+        alert("영화관명을 입력해 주세요.");
+        theater_input.focus();
+        return;
+    }
+    for (const theater of siteData.theaters) {
+        if (theater.name.indexOf(word) >= 0) {
+            localStorage.setItem("cineon_selectedTheater", theater.id);
+            location.href = "4_CINEON_timetable.html";
+            return;
+        }
+    }
+    alert(`'${word}' 영화관이 없습니다. 강남점, 신촌점, 수원점, 서면점 중에서 찾아 주세요.`);
+}
+
+function setupSearch() {
+    document.getElementById("movie-search-btn").addEventListener("click", searchMovie);
+    document.getElementById("theater-search-btn").addEventListener("click", searchTheater);
+    movie_input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            searchMovie();
+        }
+    });
+    theater_input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            searchTheater();
+        }
+    });
+    focusSearch();
+}
+
+function focusSearch() {
+    if (location.hash === "#search") {
+        movie_input.scrollIntoView({ block: "center" });
+        movie_input.focus();
+    }
+}
+
+window.addEventListener("hashchange", focusSearch);
+
+function todayType() {
+    const day = new Date().getDay();
+    if (day === 6) {
+        return "토";
+    } else if (day === 0) {
+        return "일";
+    }
+    return "평일";
+}
+
+function drawNearby(reservations) {
+    const theater = findById(siteData.theaters, nearby_select.value);
+    document.getElementById("nearby-theater-name").innerText = "CINE:ON " + theater.name;
+
+    const now = new Date();
+    const now_minutes = now.getHours() * 60 + now.getMinutes();
+    const list = [];
+    for (const schedule of siteData.schedules) {
+        if (schedule.theater === theater.id && hasItem(schedule.days, todayType()) && toMinutes(schedule.start) > now_minutes) {
+            list.push(schedule);
+        }
+    }
+    for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+            if (toMinutes(list[j].start) < toMinutes(list[i].start)) {
+                const temp = list[i];
+                list[i] = list[j];
+                list[j] = temp;
+            }
+        }
+    }
+
+    if (list.length === 0) {
+        nearby_list.innerHTML = `<li class="nearby-empty">오늘 남은 상영이 없습니다. <a href="4_CINEON_timetable.html">내일 상영시간표 보기</a></li>`;
+        return;
+    }
+
+    let html = "";
+    for (let i = 0; i < list.length && i < 4; i++) {
+        const schedule = list[i];
+        const movie = findById(siteData.movies, schedule.movie);
+        let booked = schedule.sold.length;
+        for (const item of reservations) {
+            if (item.schedule === schedule.id && item.date === todayText(0) && !item.canceled) {
+                booked = booked + item.seats.length;
+            }
+        }
+        const end = toTime(toMinutes(schedule.start) + movie.runtime);
+        html += `
+            <li class="nearby-movie">
+                <img class="nearby-poster" src="${movie.poster}" alt="${movie.title} 포스터" width="52" height="52">
+                <img class="nearby-age" src="${ageFile(movie.age)}" alt="${ageText(movie.age)}" width="18" height="18">
+                <h3 title="${movie.title}">${movie.title}</h3>
+                <a class="nearby-session" href="4_CINEON_timetable.html" data-movie="${movie.id}" title="${movie.title} ${schedule.start} 상영시간표 보기">
+                    <strong><time datetime="${schedule.start}">${schedule.start}</time></strong><span class="nearby-end">- <time datetime="${end}">${end}</time></span>
+                    <span class="nearby-hall">${schedule.screen}</span>
+                    <span class="nearby-seats"><strong>${schedule.seats - booked}</strong><span>/ ${schedule.seats}석</span></span>
+                </a>
+            </li>`;
+    }
+    nearby_list.innerHTML = html;
+
+    for (const session of nearby_list.querySelectorAll(".nearby-session")) {
+        session.addEventListener("click", () => {
+            localStorage.setItem("cineon_selectedTheater", nearby_select.value);
+            localStorage.setItem("cineon_selectedMovie", session.getAttribute("data-movie"));
+        });
+    }
+}
+
+function setupNearby(reservations) {
+    let options = "";
+    for (const theater of siteData.theaters) {
+        options += `<option value="${theater.id}">${theater.region} ${theater.name}</option>`;
+    }
+    nearby_select.innerHTML = options;
+    nearby_select.value = localStorage.getItem("cineon_homeTheater") || "gangnam";
+
+    nearby_select.addEventListener("change", () => {
+        localStorage.setItem("cineon_homeTheater", nearby_select.value);
+        drawNearby(reservations);
+    });
+    nearby_link.addEventListener("click", () => {
+        localStorage.setItem("cineon_selectedTheater", nearby_select.value);
+    });
+    drawNearby(reservations);
+}

@@ -62,9 +62,6 @@ function drawBookingInfo() {
     const base = document.getElementById("payment-base");
     base.setAttribute("data-amount", baseAmount);
     base.innerText = baseAmount.toLocaleString("ko-KR") + "원";
-    if (booking.discount > 0) {
-        base.innerText += " (혼영석 -" + booking.discount.toLocaleString("ko-KR") + "원)";
-    }
 }
 
 function makeCouponOption(coupon, index) {
@@ -296,7 +293,6 @@ paymentForm.addEventListener("submit", function (event) {
         seats: booking.seats,
         people: booking.people,
         price: booking.total,
-        solo_discount: booking.discount,
         point_used: pointUsed,
         point_earned: pointEarned,
         paid: paid,

@@ -12,7 +12,7 @@ let movies = [];
 let theaters = [];
 let schedules = [];
 let dates = [];
-let reservations = JSON.parse(localStorage.getItem("cineon_reservations")) || [];
+let reservations = [];
 
 let picked = {
     date: "",
@@ -28,7 +28,11 @@ fetch("data/4_CINEON_data.json")
         movies = result.movies;
         theaters = result.theaters;
         schedules = result.schedules;
-        addDemoSchedule(schedules);
+        return fetch("data/4_CINEON_history.json");
+    })
+    .then(response => response.json())
+    .then(history => {
+        reservations = loadReservations(history.reservations);
         makeDates();
         loadPicked();
         drawAll();
@@ -128,6 +132,14 @@ function loadPicked() {
             picked.schedule = "";
         }
         localStorage.removeItem("cineon_selectedMovie");
+    }
+
+    const selected_theater = localStorage.getItem("cineon_selectedTheater");
+    if (selected_theater && findById(theaters, selected_theater)) {
+        picked.theater = selected_theater;
+        picked.region = findById(theaters, selected_theater).region;
+        picked.schedule = "";
+        localStorage.removeItem("cineon_selectedTheater");
     }
 }
 
@@ -351,9 +363,9 @@ function makeTimeItem(schedule, start, movie) {
 
     let icon = "";
     if (start < 600) {
-        icon = '<span class="sun">☀</span> ';
+        icon = '<span class="time-tag sun">조조</span>';
     } else if (start >= 1320) {
-        icon = '<span class="moon">☾</span> ';
+        icon = '<span class="time-tag moon">심야</span>';
     }
 
     let badge = "";
