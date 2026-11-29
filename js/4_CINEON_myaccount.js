@@ -40,23 +40,30 @@ function drawInquiries() {
         return;
     }
 
-    let html = "";
+    inquiry_list.replaceChildren();
     for (const item of list) {
-        html += `
-            <li class="inquiry">
+        const row = document.createElement("li");
+        row.className = "inquiry";
+        row.innerHTML = `
                 <p class="q-head">
                     <span class="q-state">답변 대기</span>
-                    <span class="q-title">${item.title}</span>
-                    <span class="q-meta">${item.type} · ${dotDate(item.date)}</span>
+                    <span class="q-title"></span>
+                    <span class="q-meta"></span>
                 </p>
-                <p class="q-text">${item.text}</p>
-            </li>`;
+                <p class="q-text"></p>`;
+        row.querySelector(".q-title").textContent = item.title;
+        row.querySelector(".q-meta").textContent = item.type + " · " + dotDate(item.date);
+        row.querySelector(".q-text").textContent = item.text;
+        inquiry_list.appendChild(row);
     }
-    inquiry_list.innerHTML = html;
 }
 
 inquiry_form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!getUser()) {
+        return;
+    }
+    inquiries = JSON.parse(localStorage.getItem("cineon_inquiries")) || [];
     inquiries.push({
         user: getUser(),
         type: document.getElementById("inquiry-type").value,
@@ -177,10 +184,61 @@ function checkPassword(password) {
     return hashDemoPassword(getUser(), password).then((hash) => hash === account.passwordHash);
 }
 
-leave_form.addEventListener("submit", (event) => {
+function withdrawAccount(user) {
+    if (getUser() !== user) {
+        return false;
+    }
+    const reservations = JSON.parse(localStorage.getItem("cineon_reservations")) || [];
+    if (countUpcoming(reservations) > 0) {
+        drawLeave();
+        return false;
+    }
+    const wallets = JSON.parse(localStorage.getItem("cineon_wallets")) || {};
+    delete wallets[user];
+    localStorage.setItem("cineon_wallets", JSON.stringify(wallets));
+    localStorage.setItem("cineon_reservations", JSON.stringify(reservations.filter(item => item.user !== user)));
+    inquiries = JSON.parse(localStorage.getItem("cineon_inquiries")) || [];
+    localStorage.setItem("cineon_inquiries", JSON.stringify(inquiries.filter(item => item.user !== user)));
+
+    const ownedPrefixes = [
+        "cineon:personal-review:" + JSON.stringify([user]).slice(0, -1) + ",",
+        "cineon:account-movie-wish:" + JSON.stringify([user]).slice(0, -1) + ","
+    ];
+    for (const key of Object.keys(localStorage)) {
+        if (ownedPrefixes.some(prefix => key.startsWith(prefix))) {
+            localStorage.removeItem(key);
+        } else if (key.startsWith("cineon:review-likes:")) {
+            const likes = JSON.parse(localStorage.getItem(key));
+            if (Array.isArray(likes) && likes.includes("own:" + user)) {
+                localStorage.setItem(key, JSON.stringify(likes.filter(id => id !== "own:" + user)));
+            }
+        }
+    }
+    for (const profile of followProfiles) {
+        localStorage.removeItem(followProfileStorageKey(user, profile.id));
+    }
+    if (demoAccounts.has(user)) {
+        localStorage.setItem("cineon-withdrawn-demo-" + user, "true");
+    }
+    localStorage.removeItem("cineon-account-" + user);
+    localStorage.removeItem(authSessionKey);
+    for (const key of ["cineon_booking", "cineon_booking_next", "cineon_booking_return", "cineon_after_login", "cineon-receipt"]) {
+        sessionStorage.removeItem(key);
+    }
+    return true;
+}
+
+leave_form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    const button = leave_form.querySelector("button");
+    const user = getUser();
+    if (button.disabled || !account_data || !user || !readAccount(user)) {
+        return;
+    }
     const msg = document.getElementById("leave-msg");
-    checkPassword(document.getElementById("leave-password").value).then((ok) => {
+    button.disabled = true;
+    try {
+        const ok = await checkPassword(document.getElementById("leave-password").value);
         if (!ok) {
             msg.innerText = "현재 비밀번호가 맞지 않습니다.";
             return;
@@ -188,9 +246,22 @@ leave_form.addEventListener("submit", (event) => {
         if (!confirm("정말 탈퇴할까요? 삭제된 정보는 되돌릴 수 없습니다.")) {
             return;
         }
-        leave_form.reset();
-        msg.innerText = "탈퇴 확인이 모두 끝났습니다. (시연용 사이트라 실제 정보는 삭제하지 않습니다)";
-    });
+        const withdrawn = navigator.locks
+            ? await navigator.locks.request("cineon-reservations", () => withdrawAccount(user))
+            : withdrawAccount(user);
+        if (withdrawn) {
+            alert("회원탈퇴가 완료되었습니다.");
+            window.location.replace("4_CINEON_index.html");
+        }
+    } catch (error) {
+        console.error("회원탈퇴 처리 실패", error);
+        msg.textContent = "회원탈퇴를 완료하지 못했습니다. 다시 시도해 주세요.";
+    } finally {
+        if (getUser() === user) {
+            const reservations = JSON.parse(localStorage.getItem("cineon_reservations")) || [];
+            button.disabled = countUpcoming(reservations) > 0;
+        }
+    }
 });
 
 function drawAccount() {

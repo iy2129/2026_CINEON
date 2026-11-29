@@ -388,7 +388,9 @@ function createMovieReviewCard(review, liked) {
         edit.type = "button";
         edit.className = "movie-review-edit";
         edit.textContent = "수정";
-        card.querySelector(".movie-review-reactions").appendChild(edit);
+        if (review.canEdit) {
+            card.querySelector(".movie-review-reactions").appendChild(edit);
+        }
     } else if (review.daysAgo !== null) {
         date.dateTime = review.date;
         date.textContent = review.daysAgo === 0 ? "오늘" : review.daysAgo + "일 전";
@@ -439,7 +441,7 @@ function getOwnMovieReview() {
     }
 }
 
-function setupMovieReviews() {
+function setupMovieReviews(catalog) {
     const panel = movieMain.querySelector(".movie-review-panel");
     const count = movieMain.querySelector(".movie-review-count");
     const message = panel.querySelector(".movie-review-message");
@@ -447,6 +449,7 @@ function setupMovieReviews() {
     const sortSelect = panel.querySelector(".movie-review-sort");
     const hideSpoilers = panel.querySelector(".movie-review-controls input[type=checkbox]");
     const editor = panel.querySelector(".movie-review-editor");
+    const eligibility = panel.querySelector(".movie-review-eligibility");
     const submit = editor.querySelector("button[type=submit]");
     const cancel = editor.querySelector(".movie-review-cancel");
     const starOptions = editor.querySelector(".movie-review-star-options");
@@ -458,6 +461,15 @@ function setupMovieReviews() {
     let followingOnly = false;
     let editingUser = null;
     let likedReviewIds = readReviewLikes();
+    let historyLoaded = false;
+
+    function canWriteReview() {
+        if (!historyLoaded || !getUser()) {
+            return false;
+        }
+        const reservations = JSON.parse(localStorage.getItem("cineon_reservations")) || [];
+        return getWatched(catalog, reservations).some(record => record.id === movieId);
+    }
 
     for (let step = 1; step <= 10; step++) {
         const radio = document.createElement("input");
@@ -490,6 +502,10 @@ function setupMovieReviews() {
     editor.addEventListener("submit", function (event) {
         event.preventDefault();
         if (!requireLogin(movieReviewHref(movieId))) {
+            return;
+        }
+        if (!canWriteReview()) {
+            renderReviews();
             return;
         }
         try {
@@ -547,7 +563,14 @@ function setupMovieReviews() {
             }
             return recency;
         });
+        const canWrite = canWriteReview();
+        editor.hidden = !canWrite;
+        eligibility.hidden = canWrite;
+        eligibility.textContent = getUser()
+            ? "이 영화의 관람이 끝난 뒤 관람평을 작성할 수 있어요."
+            : "로그인하고 이 영화의 관람을 마치면 관람평을 작성할 수 있어요.";
         if (ownReview) {
+            ownReview.canEdit = canWrite;
             sortedReviews.unshift(ownReview);
         }
         count.textContent = "(" + (reviews.length + Number(Boolean(ownReview))) + ")";
@@ -570,7 +593,7 @@ function setupMovieReviews() {
     list.addEventListener("click", function (event) {
         if (event.target.closest(".movie-review-edit")) {
             const review = readPersonalReview(getUser(), movieId);
-            if (review) {
+            if (review && canWriteReview()) {
                 loadEditor(review);
                 editor.elements.comment.focus({ preventScroll: true });
                 editor.scrollIntoView({ block: "start" });
@@ -618,6 +641,8 @@ function setupMovieReviews() {
     submit.disabled = true;
     fetchMovieJson("data/4_CINEON_history.json")
         .then(function (history) {
+            loadReservations(history.reservations);
+            historyLoaded = true;
             reviews = history.reviews
                 .filter(review => review.movie === movieId)
                 .map(review => ({ ...review, daysAgo: daysAgo(review.date) }));
@@ -634,6 +659,7 @@ function setupMovieReviews() {
                     likedReviewIds = readReviewLikes();
                 }
                 if (event.key === null || event.key === reviewLikesKey || event.key === authSessionKey ||
+                    event.key === "cineon_reservations" ||
                     (username && (event.key === personalReviewStorageKey(username, movieId) ||
                         followProfiles.some(profile => event.key === followProfileStorageKey(username, profile.id))))) {
                     renderReviews();
@@ -650,12 +676,14 @@ function setupMovieReviews() {
                     loadEditor();
                 }
             });
+            window.addEventListener("focus", renderReviews);
             menuLogout.addEventListener("click", function () {
                 loadEditor();
                 renderReviews();
             });
         })
         .catch(function (error) {
+            eligibility.hidden = true;
             message.textContent = "관람평을 불러오지 못했습니다.";
             console.error("관람평 로드 오류:", error);
         });
@@ -783,7 +811,7 @@ fetchMovieJson("data/4_CINEON_data.json")
         setupMovieEvents(data.events?.[movie.id]);
         setupMovieLike();
         setupMovieMediaViewer();
-        setupMovieReviews();
+        setupMovieReviews(data);
         if (movie.detailInfo.seriesTitle) {
             setupMovieSeries(movie.detailInfo.seriesTitle, data.series);
         }

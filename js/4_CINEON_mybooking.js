@@ -220,7 +220,7 @@ function drawCounts() {
     document.getElementById("stat-booked").innerText = booked;
 }
 
-ticket_list.addEventListener("click", (event) => {
+ticket_list.addEventListener("click", async (event) => {
     const cancel_id = event.target.getAttribute("data-cancel");
     const movie_id = event.target.getAttribute("data-again");
 
@@ -233,8 +233,15 @@ ticket_list.addEventListener("click", (event) => {
         return;
     }
 
+    const user = getUser();
     const item = findById(my_reservations, cancel_id);
+    if (!item || item.user !== user) {
+        return;
+    }
     const ticket = makeTicket(item);
+    if (!ticket) {
+        return;
+    }
     if (minutesLeft(ticket) <= cancel_minutes) {
         alert(`상영 ${cancel_minutes}분 전이 지나 취소할 수 없습니다.`);
         drawRoute();
@@ -244,13 +251,45 @@ ticket_list.addEventListener("click", (event) => {
         return;
     }
 
+    try {
+        if (navigator.locks) {
+            await navigator.locks.request("cineon-reservations", () => cancelReservation(cancel_id, user));
+        } else {
+            cancelReservation(cancel_id, user);
+        }
+    } catch (error) {
+        console.error("예매 취소 처리 실패", error);
+        booking_msg.textContent = "예매를 취소하지 못했습니다. 다시 시도해 주세요.";
+    }
+});
+
+function cancelReservation(id, user) {
+    if (getUser() !== user) {
+        return;
+    }
+    const saved = localStorage.getItem("cineon_reservations");
+    my_reservations = JSON.parse(saved) || [];
+    my_wallet = (JSON.parse(localStorage.getItem("cineon_wallets")) || {})[user];
+    const item = findById(my_reservations, id);
+    const ticket = item && makeTicket(item);
+    if (!ticket || !my_wallet || item.canceled || minutesLeft(ticket) <= cancel_minutes) {
+        drawRoute();
+        booking_msg.textContent = "이 예매는 더 이상 취소할 수 없습니다.";
+        return;
+    }
     item.canceled = true;
     item.canceled_at = todayText(0);
     saveReservations();
-    refundWallet(item);
+    try {
+        refundWallet(item);
+    } catch (error) {
+        localStorage.setItem("cineon_reservations", saved);
+        my_reservations = JSON.parse(saved);
+        throw error;
+    }
     drawAll();
-    booking_msg.innerText = `예매번호 ${item.id} 예매가 취소되었습니다. 환불 금액: ${item.paid.toLocaleString()}원`;
-});
+    booking_msg.textContent = `예매번호 ${item.id} 예매가 취소되었습니다. 환불 금액: ${item.paid.toLocaleString()}원`;
+}
 
 function refundWallet(item) {
     if (item.coupon_index >= 0) {

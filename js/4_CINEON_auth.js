@@ -51,9 +51,13 @@ menuLogout.hidden = true;
 userMenu.insertBefore(accountName, signupLink);
 userMenu.insertBefore(menuLogout, signupLink);
 
+function isDemoAccountWithdrawn(username) {
+    return localStorage.getItem("cineon-withdrawn-demo-" + username) === "true";
+}
+
 function readAccount(username) {
     const localAccount = JSON.parse(localStorage.getItem("cineon-account-" + username));
-    const demoAccount = demoAccounts.get(username);
+    const demoAccount = isDemoAccountWithdrawn(username) ? null : demoAccounts.get(username);
     return localAccount ? { avatar: demoAccount?.avatar, ...localAccount } : demoAccount || null;
 }
 
@@ -65,7 +69,8 @@ function followProfileStorageKey(username, profileId) {
 function readFollowedProfileIds(username) {
     const followed = new Set();
     for (const profile of followProfiles) {
-        const followsByDefault = profile.id === officialAccountId || username === "hamada";
+        const followsByDefault = profile.id === officialAccountId ||
+            (username === "hamada" && !isDemoAccountWithdrawn(username));
         const saved = localStorage.getItem(followProfileStorageKey(username, profile.id));
         if (saved === "true" || (saved === null && followsByDefault)) {
             followed.add(profile.id);
@@ -83,7 +88,7 @@ function readPersonalReview(username, movieId) {
     if (saved !== null) {
         return JSON.parse(saved);
     }
-    const reviews = demoAccounts.get(username)?.reviews;
+    const reviews = isDemoAccountWithdrawn(username) ? null : demoAccounts.get(username)?.reviews;
     return reviews && Object.hasOwn(reviews, movieId) ? reviews[movieId] : null;
 }
 
@@ -156,6 +161,9 @@ function updateAccountMenu() {
         document.querySelector(".auth-switch").hidden = Boolean(account);
         document.querySelector(".auth-signed-in").hidden = !account;
         document.getElementById("auth-heading").innerText = account ? account.name + "님, 환영합니다!" : "로그인";
+        if (!account) {
+            document.querySelector(".auth-continue").hidden = true;
+        }
     }
 }
 
@@ -184,23 +192,21 @@ function refreshAccountMenu() {
 
 refreshAccountMenu();
 
-if (mypageLayout) {
-    if (mypageLayout.classList.contains("mypage-layout")) {
-        accountName.setAttribute("aria-current", "page");
-    }
-
-    window.addEventListener("pageshow", function (event) {
-        if (event.persisted) {
-            refreshAccountMenu();
-        }
-    });
-
-    window.addEventListener("storage", function (event) {
-        if (event.key === authSessionKey || event.key === null) {
-            refreshAccountMenu();
-        }
-    });
+if (mypageLayout?.classList.contains("mypage-layout")) {
+    accountName.setAttribute("aria-current", "page");
 }
+
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        refreshAccountMenu();
+    }
+});
+
+window.addEventListener("storage", function (event) {
+    if (event.key === authSessionKey || event.key === null) {
+        refreshAccountMenu();
+    }
+});
 
 if (authForm && window.crypto && crypto.subtle) {
     const submitButton = authForm.querySelector('button[type="submit"]');
@@ -233,12 +239,11 @@ if (authForm && window.crypto && crypto.subtle) {
                 const back_page = sessionStorage.getItem("cineon_after_login");
                 if (back_page) {
                     sessionStorage.removeItem("cineon_after_login");
-                    window.location.href = back_page;
-                    return;
-                }
-                if (demoAccounts.has(username)) {
-                    window.location.href = accountName.href;
-                    return;
+                    if (/^4_CINEON_[a-z0-9]+\.html(?:[?#].*)?$/.test(back_page)) {
+                        const continueLink = document.querySelector(".auth-continue");
+                        continueLink.href = back_page;
+                        continueLink.hidden = false;
+                    }
                 }
                 loginForm.reset();
                 authMessage.hidden = true;

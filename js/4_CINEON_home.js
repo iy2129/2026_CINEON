@@ -66,9 +66,14 @@ function makeMovieCard(movie, rank, status) {
         });
         like.dataset.wishPoster = movie.poster;
     }
-    actions.querySelector(".btn-booking").addEventListener("click", function () {
-        localStorage.setItem("cineon_selectedMovie", movie.id);
-    });
+    const bookingLink = actions.querySelector(".btn-booking");
+    if (status === "coming-soon") {
+        bookingLink.href = "#";
+    } else {
+        bookingLink.addEventListener("click", function () {
+            localStorage.setItem("cineon_selectedMovie", movie.id);
+        });
+    }
     card.appendChild(actions);
     return card;
 }
@@ -383,21 +388,24 @@ function drawNearby(reservations) {
 
     const now = new Date();
     const now_minutes = now.getHours() * 60 + now.getMinutes();
+    const today = todayText(0);
+    const dayType = todayType();
     const list = [];
     for (const schedule of siteData.schedules) {
-        if (schedule.theater === theater.id && hasItem(schedule.days, todayType()) && toMinutes(schedule.start) > now_minutes) {
-            list.push(schedule);
+        if (schedule.theater !== theater.id || !hasItem(schedule.days, dayType) || toMinutes(schedule.start) <= now_minutes) {
+            continue;
         }
-    }
-    for (let i = 0; i < list.length; i++) {
-        for (let j = i + 1; j < list.length; j++) {
-            if (toMinutes(list[j].start) < toMinutes(list[i].start)) {
-                const temp = list[i];
-                list[i] = list[j];
-                list[j] = temp;
+        let remaining = schedule.seats - schedule.sold.length;
+        for (const item of reservations) {
+            if (item.schedule === schedule.id && item.date === today && !item.canceled) {
+                remaining -= item.seats.length;
             }
         }
+        if (remaining > 0) {
+            list.push({ schedule, remaining });
+        }
     }
+    list.sort((first, second) => toMinutes(first.schedule.start) - toMinutes(second.schedule.start));
 
     if (list.length === 0) {
         nearby_list.innerHTML = `
@@ -415,35 +423,23 @@ function drawNearby(reservations) {
 
     let html = "";
     for (let i = 0; i < list.length && i < 4; i++) {
-        const schedule = list[i];
+        const { schedule, remaining } = list[i];
         const movie = findById(siteData.movies, schedule.movie);
-        let booked = schedule.sold.length;
-        for (const item of reservations) {
-            if (item.schedule === schedule.id && item.date === todayText(0) && !item.canceled) {
-                booked = booked + item.seats.length;
-            }
-        }
         const end = toTime(toMinutes(schedule.start) + movie.runtime);
         html += `
             <li class="nearby-movie">
                 <img class="nearby-poster" src="${movie.poster}" alt="${movie.title} 포스터" width="52" height="52">
                 <img class="nearby-age" src="${ageFile(movie.age)}" alt="${ageText(movie.age)}" width="18" height="18">
                 <h3 title="${movie.title}">${movie.title}</h3>
-                <a class="nearby-session" href="4_CINEON_timetable.html" data-movie="${movie.id}" title="${movie.title} ${schedule.start} 상영시간표 보기">
+                <a class="nearby-session" href="4_CINEON_timetable.html?schedule=${encodeURIComponent(schedule.id)}" title="${movie.title} ${schedule.start} 상영시간표 보기">
                     <strong><time datetime="${schedule.start}">${schedule.start}</time></strong><span class="nearby-end">- <time datetime="${end}">${end}</time></span>
                     <span class="nearby-hall">${schedule.screen}</span>
-                    <span class="nearby-seats"><strong>${schedule.seats - booked}</strong><span>/ ${schedule.seats}석</span></span>
+                    <span class="nearby-seats"><strong>${remaining}</strong><span>/ ${schedule.seats}석</span></span>
                 </a>
             </li>`;
     }
     nearby_list.innerHTML = html;
 
-    for (const session of nearby_list.querySelectorAll(".nearby-session")) {
-        session.addEventListener("click", () => {
-            localStorage.setItem("cineon_selectedTheater", nearbyTheaterId);
-            localStorage.setItem("cineon_selectedMovie", session.getAttribute("data-movie"));
-        });
-    }
 }
 
 function setupNearby(reservations) {

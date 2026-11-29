@@ -14,7 +14,10 @@ const simple = document.getElementById("payment-simple");
 const mobile = document.getElementById("payment-mobile");
 const discountAmount = document.querySelector(".payment-discount-amount");
 const totalAmount = document.querySelector(".sum-total");
-const booking = JSON.parse(sessionStorage.getItem("cineon_booking"));
+const bookingDraft = sessionStorage.getItem("cineon_booking");
+const booking = JSON.parse(bookingDraft);
+const paymentUser = getUser();
+const paymentButton = paymentForm.querySelector('button[type="submit"]');
 const pointRate = 0.01;
 
 fetch("data/4_CINEON_data.json")
@@ -76,9 +79,13 @@ if (!booking || !booking.seats || booking.seats.length === 0) {
             return response.json();
         })
         .then(function (history) {
+            if (getUser() !== paymentUser) {
+                return;
+            }
             wallet = loadWallet(history);
             reservations = loadReservations(history.reservations);
             startPayment();
+            paymentButton.disabled = false;
         })
         .catch(function (error) {
             console.error("결제 정보를 불러오지 못했습니다.", error);
@@ -269,8 +276,38 @@ function isSeatTaken() {
     return false;
 }
 
-paymentForm.addEventListener("submit", function (event) {
+paymentForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (paymentButton.disabled || !wallet) {
+        return;
+    }
+    paymentButton.disabled = true;
+    try {
+        if (navigator.locks) {
+            await navigator.locks.request("cineon-reservations", completePayment);
+        } else {
+            completePayment();
+        }
+    } catch (error) {
+        console.error("결제를 저장하지 못했습니다.", error);
+        alert("결제를 저장하지 못했습니다. 다시 시도해 주세요.");
+    } finally {
+        paymentButton.disabled = sessionStorage.getItem("cineon_booking") !== bookingDraft || getUser() !== paymentUser;
+    }
+});
+
+function completePayment() {
+    if (getUser() !== paymentUser || sessionStorage.getItem("cineon_booking") !== bookingDraft) {
+        alert("로그인 또는 예매 정보가 변경됐습니다. 예매를 다시 시작해 주세요.");
+        return;
+    }
+    const start = new Date(booking.date + "T" + booking.start).getTime();
+    if (!(start > Date.now())) {
+        alert("이미 상영이 시작된 회차입니다. 다른 회차를 선택해 주세요.");
+        window.location.href = "4_CINEON_timetable.html";
+        return;
+    }
+    reservations = JSON.parse(localStorage.getItem("cineon_reservations")) || [];
     if (isSeatTaken()) {
         alert("이미 예매된 좌석이 포함되어 있습니다. 좌석을 다시 선택해 주세요.");
         sessionStorage.setItem("cineon_booking_next", "true");
@@ -278,6 +315,14 @@ paymentForm.addEventListener("submit", function (event) {
         return;
     }
 
+    const walletSnapshot = JSON.stringify(wallet);
+    const wallets = JSON.parse(localStorage.getItem("cineon_wallets")) || {};
+    if (JSON.stringify(wallets[paymentUser]) !== walletSnapshot) {
+        alert("포인트 또는 쿠폰 정보가 변경됐습니다. 결제 화면을 다시 불러옵니다.");
+        window.location.reload();
+        return;
+    }
+    const updatedWallet = wallets[paymentUser];
     let method = "휴대폰 결제";
     if (!card.disabled) {
         method = card.value;
@@ -296,7 +341,7 @@ paymentForm.addEventListener("submit", function (event) {
     const today = todayText(0);
 
     const reservation = {
-        id: "CN" + (new Date().getTime() % 100000000),
+        id: "CN" + Date.now(),
         user: getUser(),
         schedule: booking.schedule,
         date: booking.date,
@@ -315,19 +360,14 @@ paymentForm.addEventListener("submit", function (event) {
         reservation.coupon = wallet.coupons[couponIndex].name;
         reservation.coupon_amount = currentDiscount;
         reservation.coupon_index = couponIndex;
-        wallet.coupons[couponIndex].used = today;
+        updatedWallet.coupons[couponIndex].used = today;
     }
     if (pointUsed > 0) {
-        wallet.points.push({ date: today, title: "예매 결제 사용", amount: -pointUsed });
+        updatedWallet.points.push({ date: today, title: "예매 결제 사용", amount: -pointUsed });
     }
     if (pointEarned > 0) {
-        wallet.points.push({ date: today, title: "예매 적립", amount: pointEarned });
+        updatedWallet.points.push({ date: today, title: "예매 적립", amount: pointEarned });
     }
-
-    reservations.push(reservation);
-    localStorage.setItem("cineon_reservations", JSON.stringify(reservations));
-    saveWallet(wallet);
-    sessionStorage.removeItem("cineon_booking");
 
     const receipt = {
         id: reservation.id,
@@ -338,6 +378,21 @@ paymentForm.addEventListener("submit", function (event) {
         total: totalAmount.innerText,
         point: pointEarned
     };
+    const previousReservations = localStorage.getItem("cineon_reservations");
     sessionStorage.setItem("cineon-receipt", JSON.stringify(receipt));
+    try {
+        reservations.push(reservation);
+        localStorage.setItem("cineon_reservations", JSON.stringify(reservations));
+        localStorage.setItem("cineon_wallets", JSON.stringify(wallets));
+    } catch (error) {
+        if (previousReservations === null) {
+            localStorage.removeItem("cineon_reservations");
+        } else {
+            localStorage.setItem("cineon_reservations", previousReservations);
+        }
+        sessionStorage.removeItem("cineon-receipt");
+        throw error;
+    }
+    sessionStorage.removeItem("cineon_booking");
     window.location.href = paymentForm.action;
-});
+}

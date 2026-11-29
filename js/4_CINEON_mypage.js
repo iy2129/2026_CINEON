@@ -23,7 +23,7 @@ const publicBack = publicProfile.querySelector(".mypage-follow-back");
 let publicReviewsLoaded = false;
 const followingCounts = document.querySelectorAll(".mypage-following-count");
 const followUsername = localStorage.getItem(authSessionKey);
-const followerProfiles = followUsername === "hamada"
+const followerProfiles = followUsername === "hamada" && !isDemoAccountWithdrawn(followUsername)
     ? followProfiles.filter(profile => profile.id !== officialAccountId)
     : [];
 

@@ -212,8 +212,12 @@ function todayText(plus) {
 }
 
 function loadReservations(samples) {
-    const list = JSON.parse(localStorage.getItem("cineon_reservations")) || [];
+    const savedList = localStorage.getItem("cineon_reservations");
+    const list = JSON.parse(savedList) || [];
     for (const item of samples) {
+        if (isDemoAccountWithdrawn(item.user)) {
+            continue;
+        }
         const saved = findById(list, item.id);
         if (!saved) {
             if (item.after) {
@@ -234,7 +238,10 @@ function loadReservations(samples) {
             }
         }
     }
-    localStorage.setItem("cineon_reservations", JSON.stringify(list));
+    const updated = JSON.stringify(list);
+    if (updated !== savedList) {
+        localStorage.setItem("cineon_reservations", updated);
+    }
     return list;
 }
 
@@ -242,7 +249,7 @@ function loadWallet(history) {
     const user = getUser();
     const wallets = JSON.parse(localStorage.getItem("cineon_wallets")) || {};
     if (!wallets[user]) {
-        if (history.wallets[user]) {
+        if (Object.hasOwn(history.wallets, user) && !isDemoAccountWithdrawn(user)) {
             wallets[user] = history.wallets[user];
         } else {
             const coupons = [];
@@ -276,7 +283,7 @@ function makeWatched(data, item) {
     const theater = findById(data.theaters, schedule.theater);
     const start = item.start || schedule.start;
     const end = new Date(item.date + "T" + start).getTime() + movie.runtime * 60000;
-    if (end > new Date().getTime()) {
+    if (!(end <= Date.now())) {
         return null;
     }
     const guests = {};

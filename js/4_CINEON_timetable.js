@@ -154,6 +154,16 @@ function loadPicked() {
     }
 
     const params = new URLSearchParams(window.location.search);
+    const requestedSchedule = findById(schedules, params.get("schedule"));
+    if (requestedSchedule && hasItem(requestedSchedule.days, dates[0].type)) {
+        const theater = findById(theaters, requestedSchedule.theater);
+        if (theater && findById(movies, requestedSchedule.movie)) {
+            picked.region = theater.region;
+            picked.theater = theater.id;
+            picked.movie = requestedSchedule.movie;
+            picked.schedule = isStarted(picked.date, requestedSchedule.start) ? "" : requestedSchedule.id;
+        }
+    }
     const requestedTheater = findById(theaters, params.get("theater"));
     if (params.get("day") === "tomorrow" && requestedTheater) {
         picked.date = dates[1].value;
