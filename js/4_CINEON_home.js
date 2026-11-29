@@ -163,6 +163,28 @@ function fetchHomeJson(path) {
 }
 
 function renderHomeSections(data) {
+    function updateCurationCopy() {
+        const copy = getUser() ? data.home.curationCopy.member : data.home.curationCopy.guest;
+        const category = document.querySelector(".curation-category");
+        category.textContent = copy.category || "";
+        category.hidden = !copy.category;
+        document.querySelector(".curation-title").textContent = copy.title;
+        const summary = document.querySelector(".curation-summary");
+        summary.replaceChildren(...copy.summary.map(function (text) {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = text;
+            return paragraph;
+        }));
+    }
+    updateCurationCopy();
+    window.addEventListener("pageshow", updateCurationCopy);
+    window.addEventListener("storage", function (event) {
+        if (event.key === authSessionKey || event.key === null) {
+            updateCurationCopy();
+        }
+    });
+    menuLogout?.addEventListener("click", updateCurationCopy);
+
     const support = document.querySelector(".support-links");
     for (const item of data.supportLinks) {
         const link = document.createElement("a");
@@ -284,9 +306,9 @@ Promise.all([
 
 const movie_input = document.getElementById("movie-search-input");
 const theater_input = document.getElementById("theater-search-input");
-const nearby_select = document.getElementById("nearby-theater");
+const nearbyTheater = document.getElementById("nearby-theater");
+let nearbyTheaterId = "";
 const nearby_list = document.getElementById("nearby-movies");
-const nearby_link = document.getElementById("nearby-theater-link");
 
 function searchMovie() {
     const word = movie_input.value;
@@ -357,8 +379,7 @@ function todayType() {
 }
 
 function drawNearby(reservations) {
-    const theater = findById(siteData.theaters, nearby_select.value);
-    document.getElementById("nearby-theater-name").innerText = "CINE:ON " + theater.name;
+    const theater = findById(siteData.theaters, nearbyTheaterId);
 
     const now = new Date();
     const now_minutes = now.getHours() * 60 + now.getMinutes();
@@ -419,27 +440,55 @@ function drawNearby(reservations) {
 
     for (const session of nearby_list.querySelectorAll(".nearby-session")) {
         session.addEventListener("click", () => {
-            localStorage.setItem("cineon_selectedTheater", nearby_select.value);
+            localStorage.setItem("cineon_selectedTheater", nearbyTheaterId);
             localStorage.setItem("cineon_selectedMovie", session.getAttribute("data-movie"));
         });
     }
 }
 
 function setupNearby(reservations) {
-    let options = "";
+    const trigger = nearbyTheater.querySelector("summary");
+    const name = nearbyTheater.querySelector(".nearby-theater-name");
+    const options = nearbyTheater.querySelector(".nearby-theater-options");
     for (const theater of siteData.theaters) {
-        options += `<option value="${theater.id}">${theater.region} ${theater.name}</option>`;
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.theaterId = theater.id;
+        button.textContent = theater.region + " " + theater.name;
+        item.appendChild(button);
+        options.appendChild(item);
     }
-    nearby_select.innerHTML = options;
-    const savedTheater = localStorage.getItem("cineon_homeTheater");
-    nearby_select.value = findById(siteData.theaters, savedTheater) ? savedTheater : siteData.theaters[0].id;
+    const buttons = options.querySelectorAll("button");
 
-    nearby_select.addEventListener("change", () => {
-        localStorage.setItem("cineon_homeTheater", nearby_select.value);
+    function selectTheater(theater) {
+        nearbyTheaterId = theater.id;
+        name.textContent = "CINE:ON " + theater.name;
+        for (const button of buttons) {
+            button.setAttribute("aria-pressed", String(button.dataset.theaterId === theater.id));
+        }
         drawNearby(reservations);
+    }
+
+    const savedTheater = localStorage.getItem("cineon_homeTheater");
+    selectTheater(findById(siteData.theaters, savedTheater) || siteData.theaters[0]);
+    for (const button of buttons) {
+        button.addEventListener("click", function () {
+            selectTheater(findById(siteData.theaters, button.dataset.theaterId));
+            localStorage.setItem("cineon_homeTheater", nearbyTheaterId);
+            nearbyTheater.open = false;
+            trigger.focus();
+        });
+    }
+    document.addEventListener("click", function (event) {
+        if (!nearbyTheater.contains(event.target)) {
+            nearbyTheater.open = false;
+        }
     });
-    nearby_link.addEventListener("click", () => {
-        localStorage.setItem("cineon_selectedTheater", nearby_select.value);
+    nearbyTheater.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && nearbyTheater.open) {
+            nearbyTheater.open = false;
+            trigger.focus();
+        }
     });
-    drawNearby(reservations);
 }

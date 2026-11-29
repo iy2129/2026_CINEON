@@ -223,8 +223,8 @@ function setupMovieMediaViewer() {
         <div class="movie-media-viewer-content">
             <div class="movie-media-viewer-stage"></div>
             <div class="movie-media-viewer-controls">
-                <button type="button" class="movie-media-prev" aria-label="이전 항목">‹</button>
-                <button type="button" class="movie-media-next" aria-label="다음 항목">›</button>
+                <button type="button" class="movie-media-prev" aria-label="이전 항목"><span class="cineon-arrow cineon-arrow-back" aria-hidden="true"></span></button>
+                <button type="button" class="movie-media-next" aria-label="다음 항목"><span class="cineon-arrow cineon-arrow-forward" aria-hidden="true"></span></button>
                 <button type="button" class="movie-media-close" aria-label="닫기" autofocus>×</button>
             </div>
             <p class="movie-media-caption" role="status"></p>

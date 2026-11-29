@@ -23,9 +23,31 @@ html {
   font-weight: 900;
 }
 
-.heading-arrow {
+.cineon-arrow {
   display: inline-block;
+  width: 24px;
+  height: 24px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  flex-shrink: 0;
+}
+
+.cineon-arrow-back {
+  background-image: url("../images/4_icon_arrow_back.svg");
+}
+
+.cineon-arrow-forward {
+  background-image: url("../images/4_icon_arrow_forward.svg");
+}
+
+.cineon-arrow.heading-arrow {
+  width: 16px;
+  height: 16px;
   margin-left: 6px;
+  vertical-align: 0.06em;
+  background: currentColor;
+  mask: url("../images/4_icon_arrow_forward.svg") center / contain no-repeat;
 }
 
 .btn-booking {

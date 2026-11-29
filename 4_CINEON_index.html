@@ -48,8 +48,8 @@
                     </label>
                 </div>
                 <div class="movie-list-section ranking-movies">
-                    <button type="button" class="movie-arrow movie-prev" aria-label="이전 영화" disabled>‹</button>
-                    <button type="button" class="movie-arrow movie-next" aria-label="다음 영화" disabled>›</button>
+                    <button type="button" class="movie-arrow movie-prev" aria-label="이전 영화" disabled><span class="cineon-arrow cineon-arrow-back" aria-hidden="true"></span></button>
+                    <button type="button" class="movie-arrow movie-next" aria-label="다음 영화" disabled><span class="cineon-arrow cineon-arrow-forward" aria-hidden="true"></span></button>
                     <div class="movie-list"></div>
                     <p class="movie-message" role="status">영화 목록을 불러오는 중입니다.</p>
                 </div>
@@ -76,11 +76,15 @@
                     <div class="nearby-header">
                         <h2 class="section-heading" id="nearby-heading">지금 바로 볼 수 있는 영화!</h2>
                         <div class="nearby-controls">
-                            <select id="nearby-theater" aria-label="영화관 선택"></select>
-                            <a class="nearby-theater-link" id="nearby-theater-link" href="4_CINEON_timetable.html" title="이 영화관 상영시간표 보기">
-                                <img src="images/4_icon_location.svg" alt="위치" width="30" height="40">
-                                <span id="nearby-theater-name">CINE:ON 강남점</span>
-                            </a>
+                            <a class="nearby-location-reset" href="#">위치 재설정</a>
+                            <details class="nearby-theater-choice" id="nearby-theater">
+                                <summary title="영화관 지점 선택">
+                                    <img src="images/4_icon_location.svg" alt="" width="30" height="40">
+                                    <span class="nearby-theater-name">영화관 선택</span>
+                                    <span class="cineon-arrow cineon-arrow-forward nearby-theater-chevron" aria-hidden="true"></span>
+                                </summary>
+                                <ul class="nearby-theater-options" aria-label="영화관 지점"></ul>
+                            </details>
                         </div>
                     </div>
                     <ul class="nearby-movies" id="nearby-movies"></ul>
@@ -89,12 +93,12 @@
                 <section class="review-section" aria-labelledby="review-heading">
                     <div class="nearby-header review-header">
                         <h2 class="section-heading" id="review-heading">
-                            <a href="#">지금 뜨는 관람평 <span class="heading-arrow" aria-hidden="true">›</span></a>
+                            <a href="#">지금 뜨는 관람평 <span class="heading-arrow cineon-arrow cineon-arrow-forward" aria-hidden="true"></span></a>
                         </h2>
                     </div>
                     <div class="movie-list-section review-slider">
-                        <button type="button" class="movie-arrow movie-prev" aria-label="이전 관람평" disabled>‹</button>
-                        <button type="button" class="movie-arrow movie-next" aria-label="다음 관람평" disabled>›</button>
+                        <button type="button" class="movie-arrow movie-prev" aria-label="이전 관람평" disabled><span class="cineon-arrow cineon-arrow-back" aria-hidden="true"></span></button>
+                        <button type="button" class="movie-arrow movie-next" aria-label="다음 관람평" disabled><span class="cineon-arrow cineon-arrow-forward" aria-hidden="true"></span></button>
                         <div class="movie-list review-list" id="review-list"></div>
                         <p class="movie-message" role="status">관람평을 불러오는 중입니다.</p>
                     </div>
@@ -105,18 +109,14 @@
             <section class="curation-section">
                 <div class="curation-inner">
                     <div class="curation-header">
-                        <h2 class="section-heading"><a href="#" title="큐레이션 더 보기">큐레이션 <span class="heading-arrow">›</span></a></h2>
+                        <h2 class="section-heading"><a href="#" title="큐레이션 더 보기">큐레이션 <span class="heading-arrow cineon-arrow cineon-arrow-forward" aria-hidden="true"></span></a></h2>
                     </div>
                     <div class="curation-content">
                         <div class="curation-featured"></div>
                         <div class="curation-info">
-                            <p class="curation-category">이 영화들도 좋아하실 것 같아요!</p>
-                            <a class="curation-title" href="#" title="추천 영화 더 보기">#당신의_취향을_닮은_영화</a>
-                            <div class="curation-summary">
-                                <p>찜한 영화를 바탕으로, 회원님이 좋아할 만한 다섯 편의 영화를 선정했어요.</p>
-                                <p>박스오피스 순위에서 벗어나 회원님만을 위해 선정한 독립영화, 재개봉작 및 숨겨진 작품을 만나보는 건 어떤가요?</p>
-                                <p>CINE:ON이 추천하는 특별한 영화를 만나보세요.</p>
-                            </div>
+                            <p class="curation-category" hidden></p>
+                            <a class="curation-title" href="#" title="추천 영화 더 보기">#오늘은_이_영화</a>
+                            <div class="curation-summary"></div>
                             <div class="curation-cards"></div>
                         </div>
                     </div>
@@ -126,7 +126,7 @@
                 <div class="event-inner">
                     <h2 class="section-heading" id="event-heading">
                         <a href="#" title="이벤트 더 보기">
-                            이벤트 <span class="heading-arrow">›</span>
+                            이벤트 <span class="heading-arrow cineon-arrow cineon-arrow-forward" aria-hidden="true"></span>
                         </a>
                     </h2>
                     <div class="event-list"></div>
@@ -136,7 +136,7 @@
                 <div class="notice-inner">
                     <h2 class="section-heading" id="notice-heading">
                         <a href="#" title="공지사항 더 보기">
-                            공지사항 <span class="heading-arrow">›</span>
+                            공지사항 <span class="heading-arrow cineon-arrow cineon-arrow-forward" aria-hidden="true"></span>
                         </a>
                     </h2>
                     <ul class="notice-list"></ul>
