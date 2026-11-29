@@ -385,7 +385,7 @@ function renderWishes() {
     heartCount.textContent = movies.length;
     wishesEmpty.hidden = movies.length > 0;
     wishList.replaceChildren(...movies.map(function (movie) {
-        return makeMovieTile(movie, movie.detail !== "#" ? movie.detail : null);
+        return makeMovieTile(movie, movie.detail || null);
     }));
 }
 
@@ -814,15 +814,12 @@ document.querySelector(".mypage-month-next").addEventListener("click", function 
 
 renderCalendar();
 renderMypageRoute();
-fetch("data/4_CINEON_movies.json")
+fetch("data/4_CINEON_data.json")
     .then(function (response) {
-        if (!response.ok) {
-            throw new Error("HTTP " + response.status);
-        }
         return response.json();
     })
-    .then(function (catalog) {
-        wishMovies = catalog.now;
+    .then(function (data) {
+        wishMovies = data.movies;
         renderWishes();
     })
     .catch(function (error) {

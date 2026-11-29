@@ -574,10 +574,6 @@ main .movie-review-text {
     text-decoration: none;
 }
 
-.person-name:hover {
-    text-decoration: underline;
-}
-
 .movie-stats-section {
     margin-top: 20px;
     padding: 16px 8px;
@@ -677,6 +673,8 @@ main .movie-review-text {
     margin-right: 8px;
     border: 1px solid #dddddd;
     border-radius: 12px;
+    background-color: #ffffff;
+    cursor: pointer;
     background-color: #ffffff;
 }
 
@@ -1035,4 +1033,8 @@ main .event-period {
 
 .movie-media-original[hidden] {
     display: none;
+}
+
+.person-name:hover {
+    text-decoration: underline;
 }

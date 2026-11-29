@@ -14,6 +14,7 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@300..800&display=swap">
         <link rel="stylesheet" href="css/4_CINEON_common.css">
         <link rel="stylesheet" href="css/4_CINEON_movie.css">
+        <script src="js/4_CINEON_common.js" defer></script>
         <script src="js/4_CINEON_movie_events.js" defer></script>
     </head>
 
@@ -50,12 +51,6 @@
                                 <li><a href="4_CINEON_index.html#events" title="제휴/할인">제휴/할인</a></li>
                             </ul>
                         </li>
-                        <li><a href="#" title="스토어">스토어</a>
-                            <ul class="submenu">
-                                <li><a href="#" title="매점">매점</a></li>
-                                <li><a href="#" title="굿즈">굿즈</a></li>
-                            </ul>
-                        </li>
                     </ul>
                 </nav>
 
@@ -63,9 +58,9 @@
                     <a href="4_CINEON_login.html" title="로그인">로그인</a>
                     <a href="4_CINEON_signup.html" title="회원가입">회원가입</a>
 
-                    <button type="button" class="icon-btn">
-                        <img src="images/4_icon_search.svg" alt="검색 아이콘" width="24" height="24">
-                    </button>
+                    <a class="icon-btn" href="4_CINEON_index.html#search" title="영화 검색">
+                        <img src="images/4_icon_search.svg" alt="영화 검색" width="24" height="24">
+                    </a>
                 </div>
             </div>
         </header>
@@ -78,7 +73,7 @@
                     </a>
                 </li>
                 <li><span class="page-path-separator">&gt;</span><span>영화</span></li>
-                <li><span class="page-path-separator">&gt;</span><a href="#">전체영화</a></li>
+                <li><span class="page-path-separator">&gt;</span><a href="4_CINEON_index.html#movies">전체영화</a></li>
             </ol>
         </nav>
 
@@ -248,7 +243,7 @@
                             <img class="detail-like-on" src="images/4_icon_heart_on.svg" alt="" width="20" height="20">
                             <span class="detail-like-count"></span>
                         </button>
-                        <a class="share-button" href="#" title="영화 공유하기"><img src="images/4_icon_share.svg" alt="영화 공유하기" width="24" height="24"></a>
+                        <button type="button" class="share-button" title="영화 공유하기"><img src="images/4_icon_share.svg" alt="영화 공유하기" width="24" height="24"></button>
                         <a href="4_CINEON_timetable.html" class="btn-booking sidebar-booking" title="영화 예매하기">예매하기</a>
                     </div>
                 </aside>
@@ -257,9 +252,6 @@
 
         <footer class="site-footer">
             <div class="footer">
-                <nav class="footer-links">
-                    <a href="#" title="회사소개">회사소개</a><a href="#" title="인재채용">인재채용</a><a href="#" title="사회공헌">사회공헌</a><a href="#" title="제휴/광고/부대사업문의">제휴/광고/부대사업문의</a><a href="#" title="이용약관">이용약관</a><a href="#" class="footer-policy" title="위치기반서비스 이용약관">위치기반서비스 이용약관</a><a href="#" class="footer-policy" title="개인정보처리방침">개인정보처리방침</a><a href="#" title="윤리경영">윤리경영</a>
-                </nav>
                 <p>서울특별시 용산구 청파로47길 100 숙명여자대학교 505호 이메일 cineon@partner.cineon.co.kr</p>
                 <p>COPYRIGHT © CINE:ON, Inc. All rights reserved</p>
             </div>

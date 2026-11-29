@@ -194,7 +194,10 @@
   font-size: 13px;
 }
 .seat-legend li {
-  margin: 0 8px;
+  display: flex;
+  align-items: center;
+  margin: 4px 8px;
+  white-space: nowrap;
 }
 .box {
   display: inline-block;
@@ -458,27 +461,6 @@ main.done p {
   color: #bbb;
   box-shadow: none;
   cursor: not-allowed;
-}
-.seat-grid label.solo {
-  border-color: #1e88e5;
-  background-color: #e3f2fd;
-  color: #1565c0;
-  font-weight: 700;
-}
-.seat-grid input:checked + label.solo {
-  border-color: #1e88e5;
-  background-color: #1e88e5;
-  color: #fff;
-}
-.box-solo {
-  border-color: #1e88e5;
-  background-color: #e3f2fd;
-}
-.solo-msg {
-  margin: 4px 0 0;
-  text-align: center;
-  color: #1565c0;
-  font-weight: 600;
 }
 .booking-summary .info-row[hidden] {
   display: none;

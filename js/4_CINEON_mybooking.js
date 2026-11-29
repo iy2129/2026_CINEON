@@ -18,7 +18,6 @@ fetch("data/4_CINEON_data.json")
         my_movies = data.movies;
         my_theaters = data.theaters;
         my_schedules = data.schedules;
-        addDemoSchedule(my_schedules);
         return fetch("data/4_CINEON_history.json");
     })
     .then((response) => response.json())
@@ -135,42 +134,25 @@ function dayBadge(ticket) {
     return `<span class="t-badge">D-${days}</span>`;
 }
 
-function getFee(ticket) {
-    if (minutesLeft(ticket) > solo_minutes) {
-        return 0;
-    }
-    return Math.round(ticket.item.paid * solo_rate / 100) * 100;
-}
 
 function ticketButtons(ticket, state) {
     const id = ticket.item.id;
     if (state === "booked") {
-        if (minutesLeft(ticket) <= 0) {
-            return `<p class="t-note">상영이 시작되어 취소할 수 없습니다.</p>`;
+        if (minutesLeft(ticket) <= cancel_minutes) {
+            return `<p class="t-note">상영 ${cancel_minutes}분 전이 지나 취소할 수 없습니다.</p>`;
         }
-        let note = `상영 ${solo_minutes}분 전까지 무료 취소`;
-        if (getFee(ticket) > 0) {
-            note = `지금 취소하면 수수료 ${getFee(ticket).toLocaleString()}원`;
-        }
-        return `<p class="t-note">${note}</p>
+        return `<p class="t-note">상영 ${cancel_minutes}분 전까지 취소 가능</p>
             <button type="button" class="t-btn" data-cancel="${id}">예매 취소</button>`;
     }
     if (state === "watched") {
         return `<a class="t-btn" href="4_CINEON_myreview.html?movie=${ticket.movie.id}">관람평 쓰기</a>
             <button type="button" class="t-btn line" data-again="${ticket.movie.id}">다시 예매</button>`;
     }
-    let fee_text = "전액 환불";
-    if (ticket.item.fee > 0) {
-        fee_text = `수수료 ${ticket.item.fee.toLocaleString()}원 제외 환불`;
-    }
-    return `<p class="t-note">${fee_text}</p>`;
+    return `<p class="t-note">전액 환불</p>`;
 }
 
 function priceText(item) {
     const notes = [];
-    if (item.solo_discount > 0) {
-        notes.push(`혼영석 -${item.solo_discount.toLocaleString()}원`);
-    }
     if (item.coupon) {
         notes.push(`${item.coupon} -${item.coupon_amount.toLocaleString()}원`);
     }
@@ -190,7 +172,7 @@ function drawTickets(state, reservationHash = "") {
         "#watched/" + encodeURIComponent(ticket.item.id) === reservationHash
     );
     const guides = {
-        booked: "관람 예정인 예매입니다. 상영 20분 전부터는 혼영석 할인율만큼 취소 수수료가 붙습니다.",
+        booked: "관람 예정인 예매입니다. 상영 20분 전까지 취소할 수 있습니다.",
         watched: "상영이 끝난 예매입니다. 관람평을 남기거나 같은 영화를 다시 예매할 수 있습니다.",
         canceled: "취소한 예매입니다."
     };
@@ -262,27 +244,21 @@ ticket_list.addEventListener("click", (event) => {
 
     const item = findById(my_reservations, cancel_id);
     const ticket = makeTicket(item);
-    if (minutesLeft(ticket) <= 0) {
-        alert("상영이 시작되어 취소할 수 없습니다.");
+    if (minutesLeft(ticket) <= cancel_minutes) {
+        alert(`상영 ${cancel_minutes}분 전이 지나 취소할 수 없습니다.`);
         drawRoute();
         return;
     }
-    const fee = getFee(ticket);
-    let question = `${ticket.movie.title}\n${dateText(ticket.start)} ${clockText(ticket.start)} 예매를 취소할까요?`;
-    if (fee > 0) {
-        question += `\n상영 ${solo_minutes}분 전이 지나 수수료 ${fee.toLocaleString()}원이 붙습니다.`;
-    }
-    if (!confirm(question)) {
+    if (!confirm(`${ticket.movie.title}\n${dateText(ticket.start)} ${clockText(ticket.start)} 예매를 취소할까요?`)) {
         return;
     }
 
     item.canceled = true;
-    item.fee = fee;
     item.canceled_at = todayText(0);
     saveReservations();
     refundWallet(item);
     drawAll();
-    booking_msg.innerText = `예매번호 ${item.id} 예매가 취소되었습니다. 환불 금액: ${(item.paid - fee).toLocaleString()}원`;
+    booking_msg.innerText = `예매번호 ${item.id} 예매가 취소되었습니다. 환불 금액: ${item.paid.toLocaleString()}원`;
 });
 
 function refundWallet(item) {

@@ -96,7 +96,7 @@ function fetchMovieJson(path) {
     });
 }
 
-function setupMovieEvents() {
+function setupMovieEvents(movieEvents) {
     const eventSection = movieMain.querySelector(".movie-events-section");
     const eventList = eventSection.querySelector(".event-list");
     const eventCount = eventSection.querySelector(".movie-event-count");
@@ -160,19 +160,7 @@ function setupMovieEvents() {
         eventMessage.textContent = ongoingEvents.length === 0 ? "진행 중인 이벤트가 없습니다." : "";
     }
 
-    eventMessage.textContent = "이벤트를 불러오는 중입니다.";
-    fetchMovieJson("data/4_CINEON_movie_events.json")
-        .then(function (data) {
-            if (!data || !Array.isArray(data[movieId])) {
-                throw new Error("영화별 이벤트 목록이 없습니다.");
-            }
-            renderEvents(data[movieId]);
-        })
-        .catch(function (error) {
-            eventList.replaceChildren();
-            eventMessage.textContent = "이벤트를 불러오지 못했습니다.";
-            console.error("이벤트 로드 오류:", error);
-        });
+    renderEvents(Array.isArray(movieEvents) ? movieEvents : []);
 }
 
 function setupMovieLike() {
@@ -327,35 +315,29 @@ function setupMovieMediaViewer() {
     });
 }
 
-function setupMovieSeries(title) {
+function setupMovieSeries(title, movies) {
+    if (!Array.isArray(movies) || movies.length === 0) {
+        return;
+    }
+
     const section = movieMain.querySelector(".movie-series-section");
     section.querySelector("h2").textContent = title;
 
     const list = section.querySelector(".movie-series-list");
     const template = section.querySelector(".movie-series-template");
-    fetchMovieJson("data/4_CINEON_movie_series.json")
-        .then(function (movies) {
-            if (!Array.isArray(movies) || movies.length === 0) {
-                return;
-            }
-
-            movies.sort(function (first, second) {
-                return first.releaseDate.localeCompare(second.releaseDate);
-            });
-            for (const movie of movies) {
-                const card = template.content.cloneNode(true);
-                card.querySelector("img").src = movie.poster;
-                card.querySelector(".movie-series-title").textContent = movie.title;
-                const release = card.querySelector("time");
-                release.dateTime = movie.releaseDate;
-                release.textContent = movie.releaseDate.split("-").join(".") + " 개봉";
-                list.appendChild(card);
-            }
-            section.hidden = false;
-        })
-        .catch(function (error) {
-            console.error("시리즈 영화 로드 오류:", error);
-        });
+    const sorted = [...movies].sort(function (first, second) {
+        return first.releaseDate.localeCompare(second.releaseDate);
+    });
+    for (const movie of sorted) {
+        const card = template.content.cloneNode(true);
+        card.querySelector("img").src = movie.poster;
+        card.querySelector(".movie-series-title").textContent = movie.title;
+        const release = card.querySelector("time");
+        release.dateTime = movie.releaseDate;
+        release.textContent = movie.releaseDate.split("-").join(".") + " 개봉";
+        list.appendChild(card);
+    }
+    section.hidden = false;
 }
 
 function createMovieReviewCard(review, liked) {
@@ -534,15 +516,11 @@ function setupMovieReviews() {
         });
     }
 
-    fetchMovieJson("data/4_CINEON_movies.json")
-        .then(function (movies) {
-            const movie = movies.now.find(function (item) {
-                return item.id === movieId;
-            });
-            reviews = [...(movie?.additionalReviews || [])];
-            if (movie?.review) {
-                reviews.unshift(movie.review);
-            }
+    fetchMovieJson("data/4_CINEON_history.json")
+        .then(function (history) {
+            reviews = history.reviews
+                .filter(review => review.movie === movieId)
+                .map(review => ({ ...review, daysAgo: daysAgo(review.date) }));
             renderReviews();
             for (const button of filterButtons) {
                 button.disabled = false;
@@ -639,10 +617,10 @@ function renderMovieDetail(movie) {
     movieMain.querySelector(".movie-runtime").textContent = movie.runtime + "분";
     movieMain.querySelector(".movie-audience-summary").textContent = info.audienceSummary;
     movieMain.querySelector(".movie-genres").textContent = [...movie.genres, info.country].join(" / ");
-    movieMain.querySelector(".movie-rating-value").textContent = info.rating.toFixed(1);
+    movieMain.querySelector(".movie-rating-value").textContent = movie.rating.toFixed(1);
     movieMain.querySelector(".movie-booking-rate").textContent = info.bookingRate;
     movieMain.querySelector(".movie-audience-total").textContent = info.audienceTotal;
-    movieMain.querySelector(".detail-like-count").textContent = info.wishCount;
+    movieMain.querySelector(".detail-like-count").textContent = likeText(movie.likes);
     renderMoviePeople(".movie-director", [info.director], "감독 정보 보기");
     renderMoviePeople(".movie-cast", info.cast, "출연진 정보 보기");
 
@@ -666,6 +644,9 @@ function renderMovieDetail(movie) {
 
     movieMain.querySelector(".movie-review-write").href =
         "4_CINEON_myreview.html?movie=" + encodeURIComponent(movie.id) + "&edit=1";
+    movieMain.querySelector(".share-button").addEventListener("click", function () {
+        window.prompt("아래 주소를 복사해서 공유해 보세요.", window.location.href);
+    });
     movieMain.querySelector(".sidebar-booking").addEventListener("click", function () {
         localStorage.setItem("cineon_selectedMovie", movie.id);
     });
@@ -690,12 +671,12 @@ fetchMovieJson("data/4_CINEON_data.json")
         movieMain.querySelector(".movie-layout").hidden = false;
         movieLoadStatus.hidden = true;
         setupMovieTabs();
-        setupMovieEvents();
+        setupMovieEvents(data.events?.[movie.id]);
         setupMovieLike();
         setupMovieMediaViewer();
         setupMovieReviews();
         if (movie.detailInfo.seriesTitle) {
-            setupMovieSeries(movie.detailInfo.seriesTitle);
+            setupMovieSeries(movie.detailInfo.seriesTitle, data.series);
         }
         if (window.location.hash) {
             document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
