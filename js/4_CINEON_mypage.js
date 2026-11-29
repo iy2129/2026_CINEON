@@ -88,8 +88,12 @@ new ResizeObserver(function () {
     document.body.style.setProperty("--mypage-logo-edge", right - left + "px");
 }).observe(mypageLogo);
 
+function mypageRouteHash(hash) {
+    return hash.startsWith("#watched/") ? "#watched" : hash;
+}
+
 function renderMypageRoute() {
-    const hash = window.location.hash;
+    const hash = mypageRouteHash(window.location.hash);
     const calendarReviewMonth = hash.match(/^#calendar-reviews-(\d{4})-(0[1-9]|1[0-2])$/);
     const showCalendarReviews = Boolean(calendarReviewMonth);
     const showFollowers = hash === "#followers";
@@ -320,7 +324,12 @@ function getValidPersonalReview(username, movieId) {
 function renderRatings() {
     const username = localStorage.getItem(authSessionKey);
     const ratings = [];
+    const reviewedMovieIds = new Set();
     for (const movie of username ? historyMovies : []) {
+        if (reviewedMovieIds.has(movie.id)) {
+            continue;
+        }
+        reviewedMovieIds.add(movie.id);
         const review = getValidPersonalReview(username, movie.id);
         if (review) {
             ratings.push({ movie, review });
@@ -380,30 +389,26 @@ function renderWishes() {
     }));
 }
 
-function makeHistoryPoster(movie) {
-    const href = "#"; // 예매 내역 페이지가 완성되면 연결할 경로
+function makeHistoryPoster(movie, index) {
+    const href = movie.reservationId ? "#watched/" + encodeURIComponent(movie.reservationId) : "#watched";
     const row = makeMovieTile(movie, href);
     const link = row.querySelector("a");
     const image = row.querySelector(".mypage-tile-poster");
-    image.title = "예매 내역 보기";
-    if (href === "#") {
-        link.addEventListener("click", function (event) {
-            event.preventDefault();
-        });
-    }
+    link.title = movie.reservationId ? "예매 상세 보기" : "관람 내역 보기";
+    image.title = link.title;
     const ticket = movie.ticket;
     if (!ticket) {
         return row;
     }
 
     const title = row.querySelector("strong");
-    title.id = "mypage-history-film-" + movie.id;
+    title.id = "mypage-history-film-" + index;
     link.setAttribute("aria-labelledby", title.id);
     const frame = document.createElement("figure");
     frame.className = "mypage-history-poster";
     const overlay = document.createElement("figcaption");
     overlay.className = "mypage-ticket-overlay";
-    overlay.id = "mypage-ticket-" + movie.id;
+    overlay.id = "mypage-ticket-" + index;
     link.setAttribute("aria-describedby", overlay.id);
 
     const start = Date.parse(movie.date + "T" + ticket.start + ":00Z");

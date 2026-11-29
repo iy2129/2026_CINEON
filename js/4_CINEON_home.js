@@ -2,11 +2,15 @@ const ranking = document.querySelector(".ranking-movies");
 const exclusive = document.querySelector(".exclusive-movies");
 const statusTabs = document.querySelectorAll('input[name="movie-status"]');
 
-function releaseCountdown(releaseDate) {
+function daysUntilRelease(releaseDate) {
     const today = new Date();
     const todayDate = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
     const release = new Date(releaseDate);
-    const days = (release.getTime() - todayDate) / (24 * 60 * 60 * 1000);
+    return (release.getTime() - todayDate) / (24 * 60 * 60 * 1000);
+}
+
+function releaseCountdown(releaseDate) {
+    const days = daysUntilRelease(releaseDate);
     if (days > 0) {
         return "D-" + days;
     }
@@ -34,7 +38,7 @@ function makeMovieCard(movie, rank, status) {
     age.alt = movie.ageLabel;
     if (status === "coming-soon") {
         rankLabel.className = "movie-countdown";
-        rankLabel.innerText = releaseCountdown(movie.releaseDate);
+        rankLabel.innerText = releaseCountdown(movie.release);
     } else {
         rankLabel.innerText = rank;
         rankLabel.hidden = status !== "now";
@@ -58,10 +62,16 @@ function makeMovieCard(movie, rank, status) {
             actions.querySelector(".movie-like-count").innerText = movie.likes;
             like.checked = isMovieWished(movie.poster);
             like.addEventListener("change", function () {
-                setMovieWished(movie.poster, like.checked);
+                if (!setMovieWished(movie.poster, like.checked)) {
+                    like.checked = false;
+                }
             });
             like.dataset.wishPoster = movie.poster;
         }
+        const booking = actions.querySelector(".btn-booking");
+        booking.addEventListener("click", function () {
+            localStorage.setItem("cineon_selectedMovie", movie.id);
+        });
         card.appendChild(actions);
     }
     return card;
@@ -75,6 +85,7 @@ function refreshHomeHearts() {
 
 window.addEventListener("storage", refreshHomeHearts);
 window.addEventListener("pageshow", refreshHomeHearts);
+menuLogout.addEventListener("click", refreshHomeHearts);
 
 function makeReviewCard(movie) {
     const review = movie.review;
@@ -153,24 +164,40 @@ const reviewSlider = document.querySelector(".review-slider");
 const reviewMore = document.querySelector(".review-more");
 const showReviews = setupSlider(reviewSlider, makeReviewCard);
 
-// Fetch로 외부 JSON을 불러온 뒤 DOM에 카드를 추가합니다.
-fetch("data/4_CINEON_movies.json")
-    .then(function (response) {
-        if (response.ok) {
-            return response.json();
+function fetchHomeJson(path) {
+    return fetch(path).then(function (response) {
+        if (!response.ok) {
+            throw new Error("영화 목록을 불러올 수 없습니다.");
         }
-        throw new Error("영화 목록을 불러올 수 없습니다.");
-    })
-    .then(function (movies) {
-        const upcoming = movies.now.slice();
-        upcoming.sort(function (first, second) {
-            return new Date(first.releaseDate) - new Date(second.releaseDate);
-        });
+        return response.json();
+    });
+}
+
+Promise.all([
+    fetchHomeJson("data/4_CINEON_movies.json"),
+    fetchHomeJson("data/4_CINEON_data.json")
+])
+    .then(function ([movies, catalog]) {
+        const catalogById = new Map(catalog.movies.map(movie => [movie.id, movie]));
+        const rankedMovies = [];
+        for (const card of movies.now) {
+            const movie = catalogById.get(card.id);
+            if (movie) {
+                rankedMovies.push({ ...card, release: movie.release, status: movie.status });
+            }
+        }
 
         function updateRanking() {
             const status = document.querySelector('input[name="movie-status"]:checked').value;
-            const list = status === "coming-soon" ? upcoming : movies.now;
-            showRanking(list, status, "등록된 상영 예정작이 없습니다.");
+            if (status === "coming-soon") {
+                const upcoming = rankedMovies
+                    .filter(movie => movie.status === "coming-soon" && daysUntilRelease(movie.release) >= 0)
+                    .sort((first, second) => first.release.localeCompare(second.release));
+                showRanking(upcoming, status, "등록된 상영 예정작이 없습니다.");
+            } else {
+                const current = rankedMovies.filter(movie => movie.status === "now" && daysUntilRelease(movie.release) <= 0);
+                showRanking(current, status, "등록된 현재 상영작이 없습니다.");
+            }
         }
 
         for (let i = 0; i < statusTabs.length; i++) {

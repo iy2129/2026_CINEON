@@ -184,8 +184,11 @@ function priceText(item) {
     return text;
 }
 
-function drawTickets(state) {
+function drawTickets(state, reservationHash = "") {
     const tickets = getTickets(state);
+    const selectedTicket = reservationHash && tickets.find(ticket =>
+        "#watched/" + encodeURIComponent(ticket.item.id) === reservationHash
+    );
     const guides = {
         booked: "관람 예정인 예매입니다. 상영 20분 전부터는 혼영석 할인율만큼 취소 수수료가 붙습니다.",
         watched: "상영이 끝난 예매입니다. 관람평을 남기거나 같은 영화를 다시 예매할 수 있습니다.",
@@ -196,7 +199,12 @@ function drawTickets(state) {
         watched: "아직 관람한 영화가 없습니다.",
         canceled: "취소한 예매가 없습니다."
     };
-    booking_guide.innerText = guides[state];
+    booking_guide.innerText = selectedTicket
+        ? "예매 상세입니다. 관람 내역 탭을 누르면 전체 목록을 볼 수 있습니다."
+        : guides[state];
+    if (reservationHash && !selectedTicket) {
+        booking_msg.innerText = "해당 예매를 찾을 수 없습니다. 관람 내역 목록을 표시합니다.";
+    }
 
     if (tickets.length === 0) {
         ticket_list.innerHTML = `<li class="my-empty">${empties[state]}</li>`;
@@ -204,13 +212,13 @@ function drawTickets(state) {
     }
 
     let html = "";
-    for (const ticket of tickets) {
+    for (const ticket of selectedTicket ? [selectedTicket] : tickets) {
         let badge = "";
         if (state === "booked") {
             badge = dayBadge(ticket);
         }
         html += `
-            <li class="ticket ${state}">
+            <li class="ticket ${state}"${selectedTicket ? ' tabindex="-1"' : ""}>
                 <img class="t-poster" src="${ticket.movie.poster}" alt="${ticket.movie.title} 포스터" width="90" height="128">
                 <div class="t-info">
                     <p class="t-title">${badge}${ageIcon(ticket.movie.age, 18)}${ticket.movie.title}</p>
@@ -226,6 +234,9 @@ function drawTickets(state) {
             </li>`;
     }
     ticket_list.innerHTML = html;
+    if (selectedTicket) {
+        ticket_list.firstElementChild.focus({ preventScroll: true });
+    }
 }
 
 function drawCounts() {
@@ -407,7 +418,8 @@ document.getElementById("point-filter").addEventListener("change", drawPoints);
 document.getElementById("coupon-filter").addEventListener("change", drawCoupons);
 
 function drawRoute() {
-    const hash = location.hash;
+    const currentHash = location.hash;
+    const hash = mypageRouteHash(currentHash);
     let found = false;
 
     for (const section of my_sections) {
@@ -438,7 +450,7 @@ function drawRoute() {
     if (hash === "#bookings") {
         drawTickets("booked");
     } else if (hash === "#watched") {
-        drawTickets("watched");
+        drawTickets("watched", hash === currentHash ? "" : currentHash);
     } else if (hash === "#canceled") {
         drawTickets("canceled");
     }

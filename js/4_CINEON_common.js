@@ -167,6 +167,7 @@ function makeWatched(data, item) {
         id: movie.id,
         title: movie.title,
         date: item.date,
+        reservationId: item.id,
         ticket: {
             start: start,
             auditorium: theater.name + " " + schedule.screen,

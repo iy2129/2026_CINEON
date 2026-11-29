@@ -11,7 +11,82 @@
       "poster": "images/4_poster-chiikawa.jpg",
       "tags": ["우정", "모험", "귀여운", "돌봄", "긴장감"],
       "backdrop": "images/4_movie01_02.jpg",
-      "detail": "4_CINEON_movie01.html",
+      "detail": "4_CINEON_movie.html?movie=chiikawa",
+      "detailInfo": {
+        "country": "일본",
+        "director": "오이카와 케이",
+        "cast": [
+          "아오키 하루카",
+          "타나카 마코토",
+          "오자와 아리"
+        ],
+        "posterAlt": "극장판 치이카와: 인어 섬의 비밀 포스터. 푸른 바다와 초록빛 섬을 배경으로 치이카와와 친구들이 모여 있다.",
+        "ageIcon": "images/4_icon_all.svg",
+        "ageLabel": "전체관람가",
+        "audienceSummary": "116.2만명",
+        "rating": 4.6,
+        "bookingRate": "20.1%",
+        "audienceTotal": "1,161,527명",
+        "wishCount": "2.3k",
+        "story": [
+          "어느 날, 광장에서 쉬고 있던 치이카와와 가르마 앞에 얼굴에 전단지를 붙인 토끼가 나타난다.",
+          "그곳엔 “특별한 섬으로의 초대”라는 글귀가 적혀 있는데...",
+          "",
+          "“섬에서 간단한 토벌만 해도 보수 100배!”",
+          "“한정 섬라멘과 한정 디저트까지, 달콤한 것도 매콤한 것도 사실상 무료”",
+          "",
+          "솔깃한 문구에 이끌린 치이카와와 친구들은 섬에서 열리는 행사에 참가하기로 한다.",
+          "초대장의 내용이 어딘가 수상하다고 느끼는 해달과,",
+          "부푼 마음으로 배에 오르는 치이카와와 친구들.",
+          "",
+          "모두가 기대를 안은 채 특별한 섬에 도착하는데!",
+          "과연 그 섬에는 어떤 비밀이 숨겨져 있을까...?!"
+        ],
+        "clips": [
+          {
+            "url": "https://youtu.be/rpq0SLwpMmQ?si=pHWqxB9AV60M5bdt",
+            "image": "images/4_movie01_02.jpg",
+            "alt": "극장판 치이카와 티저 예고편 장면",
+            "title": "티저 예고편"
+          },
+          {
+            "url": "https://youtu.be/-DjykB2XImc?si=kAp3A04GRzE7cdqu",
+            "image": "images/4_movie01_03.jpg",
+            "alt": "극장판 치이카와 메인 예고편 장면",
+            "title": "메인 예고편"
+          },
+          {
+            "url": "https://youtu.be/WH3pagKiHQU?si=xrIzenFyOUzCls3f",
+            "image": "images/4_movie01_02.jpg",
+            "alt": "극장판 치이카와 더빙 예고편 장면",
+            "title": "더빙 예고편"
+          }
+        ],
+        "gallery": [
+          [
+            {
+              "image": "images/4_poster-chiikawa.jpg",
+              "alt": "치이카와 영화 포스터"
+            }
+          ],
+          [
+            {
+              "image": "images/4_movie01_02.jpg",
+              "alt": "치이카와 스틸컷 1"
+            },
+            {
+              "image": "images/4_movie01_03.jpg",
+              "alt": "치이카와 스틸컷 2"
+            }
+          ],
+          [
+            {
+              "image": "images/4_movie01_04.jpg",
+              "alt": "치이카와 스틸컷 3"
+            }
+          ]
+        ]
+      },
       "synopsis": "광장에서 쉬던 치이카와와 가르마에게 토끼 한 마리가 특별한 섬으로 초대하는 전단지를 건넨다. 간단한 토벌로 평소보다 훨씬 많은 보수를 받고, 섬에서만 맛볼 수 있는 라멘과 디저트도 즐길 수 있다는 내용이다.\n\n초대장이 어딘가 수상하다는 해달의 걱정에도 치이카와와 친구들은 행사가 열리는 섬으로 향한다. 모두의 기대 속에 도착한 섬에는 어떤 비밀이 숨어 있을까?"
     },
     {
@@ -25,7 +100,117 @@
       "poster": "images/4_poster-tazza.jpg",
       "tags": ["심리전", "배신", "긴장감"],
       "backdrop": "images/4_movie02_02.jpg",
-      "detail": "4_CINEON_movie02.html",
+      "detail": "4_CINEON_movie.html?movie=tazza",
+      "detailInfo": {
+        "country": "한국",
+        "director": "최국희",
+        "cast": [
+          "변요한",
+          "노재원",
+          "미요시 아야카",
+          "조우진",
+          "윤경호",
+          "문지후",
+          "이하라 초우시"
+        ],
+        "posterAlt": "타짜: 벨제붑의 노래 포스터. 검은 배경의 붉은 제목 아래, 두 남자가 카드와 칩이 놓인 도박 테이블을 사이에 두고 마주 앉아 있다.",
+        "ageIcon": "images/4_icon_19.svg",
+        "ageLabel": "청소년관람불가",
+        "audienceSummary": "178.3만명",
+        "rating": 4.2,
+        "bookingRate": "5.3%",
+        "audienceTotal": "1,783,337명",
+        "wishCount": "1.8k",
+        "story": [
+          {
+            "text": "중세 유럽, 종교인들은 카드가 악마의 도구라고 생각했다.",
+            "emphasis": true
+          },
+          {
+            "text": "특히 죽음을 뜻하는 스페이드 13장엔 모두 악마의 이름이 들어 있다.",
+            "emphasis": true
+          },
+          {
+            "text": "지옥으로 떨어진 추락한 천사 '루시퍼'와 지옥의 기존 지배자 '벨제붑'.",
+            "emphasis": true
+          },
+          {
+            "text": "두 악마는 모든 것을 걸고 도박으로 승부를 내기로 결정했다.",
+            "emphasis": true
+          },
+          "",
+          "타고난 끗발로 사람의 마음을 사로잡는 '장태영'(변요한)과",
+          "천부적인 머리와 노력으로 스스로를 증명하는 '박태영'(노재원).",
+          "학창 시절부터 절친한 친구인 두 사람은 온라인 카지노 사업에 뛰어들며 승승장구하고,",
+          "사업의 성공이 커질수록 럭키한 장태만 주목받자, 박태의 질투는 조용히 자라난다.",
+          "",
+          "성공의 꼭대기에서 질투는 배신으로 변한다.",
+          "장태영은 베트남 출장 중 박태영의 예상치 못한 배신으로 나락에 떨어지고,",
+          "기적적으로 살아남아 전설의 타짜 ‘곽동욱’에게 포커를 사사 받는다.",
+          "",
+          "한편, 야쿠자 조직이 배후에 있는 '가네코'(미요시 아야카)는",
+          "한국의 온라인 카지노 사업에 관심을 갖고",
+          "일본과 베트남의 거물들이 참여한 거액의 글로벌 도박판을 셋팅 한다.",
+          "",
+          "벼랑 끝 도박판,",
+          "같은 이름, 다른 운명의 친구 장태영과 박태영은 마침내 그 곳에서 마주하는데…",
+          "",
+          {
+            "text": "원작 팬들이 가장 극찬한 <타짜> 시리즈의 피날레",
+            "emphasis": true
+          },
+          {
+            "text": "추석은 타짜!",
+            "emphasis": true
+          }
+        ],
+        "clips": [
+          {
+            "url": "https://youtu.be/oOfV91n0GB8?si=nerfXqYBm6xiKzGM",
+            "image": "images/4_movie02_02.jpg",
+            "alt": "타짜 라이벌 예고편 장면",
+            "title": "라이벌 예고편"
+          },
+          {
+            "url": "https://youtu.be/_HESc336Ex8?si=g4vH8WweGmWb-_L9",
+            "image": "images/4_movie02_03.jpg",
+            "alt": "타짜 제작기 영상 장면",
+            "title": "제작기 영상"
+          },
+          {
+            "url": "https://youtu.be/aMOrloU5Bho?si=x3riuYY57dpE53u9",
+            "image": "images/4_movie02_02.jpg",
+            "alt": "타짜 메인 예고편 장면",
+            "title": "메인 예고편"
+          }
+        ],
+        "gallery": [
+          [
+            {
+              "image": "images/4_poster-tazza.jpg",
+              "alt": "타짜 영화 포스터"
+            }
+          ],
+          [
+            {
+              "image": "images/4_movie02_02.jpg",
+              "alt": "타짜 스틸컷 1"
+            },
+            {
+              "image": "images/4_movie02_03.jpg",
+              "alt": "타짜 스틸컷 2"
+            }
+          ],
+          [
+            {
+              "image": "images/4_movie02_04.jpg",
+              "alt": "타짜 스틸컷 3"
+            }
+          ]
+        ],
+        "clipCountVisible": true,
+        "seriesTitle": "타짜 시리즈"
+      },
       "synopsis": "고등학교 때부터 친구였던 장태영과 박태영은 온라인 카지노 사업에 함께 뛰어든다. 사업이 성공하면서 장태영만 주목받자 박태영의 질투는 깊어지고, 베트남 출장에서 결국 배신으로 이어진다.\n\n위기에서 살아남은 장태영은 전설의 타짜 곽동욱에게 포커를 배운다. 한편 야쿠자와 연결된 가네코가 거액의 국제 도박판을 준비하고, 같은 이름을 가진 두 친구는 그 판에서 다시 마주한다."
     },
     {
