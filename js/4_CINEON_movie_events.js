@@ -94,75 +94,6 @@ function setupMovieTabs() {
     window.addEventListener("hashchange", syncSectionLink);
 }
 
-<<<<<<< HEAD
-setupMovieTabs();
-
-const eventSection = movieMain.querySelector(".movie-events-section");
-const eventList = eventSection.querySelector(".event-list");
-const eventCount = eventSection.querySelector(".movie-event-count");
-const eventMessage = eventSection.querySelector(".event-message");
-
-function getToday() {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return [year, month, day].join("-");
-}
-
-function formatEventDate(date) {
-    const [year, month, day] = date.split("-");
-    const weekday = "일월화수목금토"[new Date(date + "T00:00:00").getDay()];
-    return year.slice(2) + "." + month + "." + day + "(" + weekday + ")";
-}
-
-function createEventCard(movieEvent) {
-    const entry = document.createElement("div");
-    entry.className = "event-entry";
-    entry.innerHTML = `
-        <a class="event-card" href="#" title="이벤트 상세 보기">
-            <div class="event-image"><img alt=""></div>
-            <div class="event-info">
-                <span class="event-category"></span>
-                <h3 class="event-title"></h3>
-                <p class="event-period"></p>
-            </div>
-        </a>
-    `;
-
-    const image = entry.querySelector("img");
-    image.src = movieEvent.image;
-    image.alt = movieEvent.title + " 이벤트 이미지";
-    entry.querySelector(".event-category").textContent = movieEvent.category;
-    entry.querySelector(".event-title").textContent = movieEvent.title;
-    entry.querySelector(".event-period").textContent =
-        formatEventDate(movieEvent.startDate) + " ~ " + formatEventDate(movieEvent.endDate);
-    return entry;
-}
-
-eventList.addEventListener("click", function (event) {
-    if (event.target.closest('.event-card[href="#"]')) {
-        event.preventDefault();
-    }
-});
-
-function renderEvents(movieEvents) {
-    const today = getToday();
-    const ongoingEvents = movieEvents.filter(function (movieEvent) {
-        return movieEvent.startDate <= today && today <= movieEvent.endDate;
-    });
-
-    eventList.replaceChildren();
-    for (const movieEvent of ongoingEvents) {
-        eventList.appendChild(createEventCard(movieEvent));
-    }
-
-    eventCount.textContent = ongoingEvents.length > 0 ? "(" + ongoingEvents.length + ")" : "";
-    eventMessage.textContent = ongoingEvents.length === 0 ? "진행 중인 이벤트가 없습니다." : "";
-}
-
-=======
->>>>>>> 6102ce172f8b71b030717f81b1f1591f05ba037d
 function fetchMovieJson(path) {
     return fetch(path).then(function (response) {
         if (!response.ok) {
@@ -172,15 +103,6 @@ function fetchMovieJson(path) {
     });
 }
 
-<<<<<<< HEAD
-const movieCatalog = fetchMovieJson("data/4_CINEON_data.json");
-
-eventMessage.textContent = "이벤트를 불러오는 중입니다.";
-movieCatalog
-    .then(function (data) {
-        if (!data.events || !Array.isArray(data.events[movieId])) {
-            throw new Error("영화별 이벤트 목록이 없습니다.");
-=======
 function setupMovieEvents(movieEvents) {
     const eventSection = movieMain.querySelector(".movie-events-section");
     const eventList = eventSection.querySelector(".event-list");
@@ -226,7 +148,6 @@ function setupMovieEvents(movieEvents) {
     eventList.addEventListener("click", function (event) {
         if (event.target.closest('.event-card[href="#"]')) {
             event.preventDefault();
->>>>>>> 6102ce172f8b71b030717f81b1f1591f05ba037d
         }
     });
 
@@ -398,89 +319,8 @@ function setupMovieMediaViewer() {
     });
 }
 
-<<<<<<< HEAD
-function renderMovieDetails(movie) {
-    movieMain.querySelector(".movie-detail-title").textContent = movie.title;
-    movieMain.querySelector(".movie-detail-release").textContent = movie.release.replaceAll("-", ".") + " 개봉";
-    movieMain.querySelector(".movie-detail-runtime").textContent = movie.runtime + "분";
-    movieMain.querySelector(".movie-detail-rating").textContent = movie.rating.toFixed(1);
-    movieMain.querySelector(".movie-detail-genres").textContent = movie.genres.join(" / ");
-    document.title = movie.title + " | CINE:ON";
-
-    const story = movieMain.querySelector(".movie-description");
-    movie.storyLines.forEach(function (line, index) {
-        if (index > 0) {
-            story.appendChild(document.createElement("br"));
-        }
-        if (line.emphasis) {
-            const emphasis = document.createElement("strong");
-            emphasis.textContent = line.text;
-            story.appendChild(emphasis);
-        } else {
-            story.appendChild(document.createTextNode(line.text));
-        }
-    });
-
-    const trailers = movieMain.querySelector(".trailer-list");
-    for (const clip of movie.clips) {
-        const card = document.createElement("figure");
-        card.className = "trailer-card";
-        card.innerHTML = '<a class="trailer-preview" target="_blank" rel="noopener" title="무비클립 재생하기">' +
-            '<img alt=""><span class="play-button">▶</span></a><figcaption></figcaption>';
-        card.querySelector("a").href = clip.url;
-        const image = card.querySelector("img");
-        image.src = clip.image;
-        image.alt = clip.alt;
-        card.querySelector("figcaption").textContent = clip.title;
-        trailers.appendChild(card);
-    }
-    const trailerCount = movieMain.querySelector(".trailer-count");
-    if (trailerCount) {
-        trailerCount.textContent = "(" + movie.clips.length + ")";
-    }
-
-    const gallery = movieMain.querySelector(".stillcut-grid");
-    let stillcutCount = 0;
-    for (const stillcuts of movie.stillcuts) {
-        const column = document.createElement("div");
-        column.className = "stillcut-column";
-        for (const stillcut of stillcuts) {
-            const link = document.createElement("a");
-            link.className = "stillcut-link";
-            link.href = stillcut.image;
-            link.target = "_blank";
-            link.rel = "noopener";
-            link.title = "이미지 보기 (새 탭 열림)";
-            const image = document.createElement("img");
-            image.src = stillcut.image;
-            image.alt = stillcut.alt;
-            link.appendChild(image);
-            column.appendChild(link);
-            stillcutCount++;
-        }
-        gallery.appendChild(column);
-    }
-    movieMain.querySelector(".stillcut-count").textContent = "(" + stillcutCount + ")";
-}
-
-movieCatalog.then(function (data) {
-    const movie = findById(data.movies, movieId);
-    if (!movie) {
-        throw new Error("영화 정보를 찾을 수 없습니다.");
-    }
-    renderMovieDetails(movie);
-    setupMovieMediaViewer();
-}).catch(function (error) {
-    console.error("영화 상세 정보를 불러오지 못했습니다.", error);
-});
-
-function setupMovieSeries() {
-    const section = movieMain.querySelector(".movie-series-section");
-    if (!section) {
-=======
 function setupMovieSeries(title, movies) {
     if (!Array.isArray(movies) || movies.length === 0) {
->>>>>>> 6102ce172f8b71b030717f81b1f1591f05ba037d
         return;
     }
 
@@ -489,37 +329,6 @@ function setupMovieSeries(title, movies) {
 
     const list = section.querySelector(".movie-series-list");
     const template = section.querySelector(".movie-series-template");
-<<<<<<< HEAD
-    movieCatalog
-        .then(function (data) {
-            const movies = data.series;
-            if (!Array.isArray(movies) || movies.length === 0) {
-                return;
-            }
-
-            movies.sort(function (first, second) {
-                return first.releaseDate.localeCompare(second.releaseDate);
-            });
-            for (const movie of movies) {
-                const card = template.content.cloneNode(true);
-                const poster = card.querySelector(".movie-series-poster");
-                poster.href = movie.detail || "#";
-                poster.setAttribute("aria-label", movie.title);
-                const image = card.querySelector("img");
-                image.src = movie.poster;
-                image.alt = movie.title + " 포스터";
-                card.querySelector(".movie-series-title").textContent = movie.title;
-                const release = card.querySelector("time");
-                release.dateTime = movie.releaseDate;
-                release.textContent = movie.releaseDate.split("-").join(".") + " 개봉";
-                list.appendChild(card);
-            }
-            section.hidden = false;
-        })
-        .catch(function (error) {
-            console.error("시리즈 영화 로드 오류:", error);
-        });
-=======
     const sorted = [...movies].sort(function (first, second) {
         return first.releaseDate.localeCompare(second.releaseDate);
     });
@@ -533,7 +342,6 @@ function setupMovieSeries(title, movies) {
         list.appendChild(card);
     }
     section.hidden = false;
->>>>>>> 6102ce172f8b71b030717f81b1f1591f05ba037d
 }
 
 function createMovieReviewCard(review, liked) {
