@@ -356,3 +356,157 @@
     flex-shrink: 0;
     font-size: 13px;
 }
+
+.my-form {
+    max-width: 640px;
+    margin-bottom: 32px;
+}
+
+.my-field {
+    margin-bottom: 16px;
+}
+
+.my-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: #444;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.my-field input,
+.my-field select,
+.my-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d6d2d1;
+    border-radius: 8px;
+    background: #fff;
+    color: #242424;
+    font: inherit;
+    font-size: 15px;
+}
+
+.my-field textarea {
+    resize: vertical;
+}
+
+.my-field input:focus,
+.my-field select:focus,
+.my-field textarea:focus {
+    border-color: #400f0b;
+    outline: 2px solid rgb(64 15 11 / 15%);
+}
+
+.my-submit {
+    width: 160px;
+}
+
+.t-btn.danger {
+    border-color: #bb2a1c;
+    background: #bb2a1c;
+}
+
+.t-btn:disabled {
+    border-color: #ccc;
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.my-check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.my-sub-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.my-sub-title span {
+    color: #bb2a1c;
+}
+
+.inquiry-list {
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid #242424;
+    list-style: none;
+}
+
+.inquiry {
+    border-bottom: 1px solid #e8e5e4;
+}
+
+.q-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 0;
+    padding: 16px 8px 8px;
+}
+
+.q-state {
+    flex-shrink: 0;
+    background: #ece6e4;
+    color: #626262;
+    width: 64px;
+    padding: 3px 0;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.q-title {
+    flex-grow: 1;
+    font-weight: 600;
+}
+
+.q-meta {
+    flex-shrink: 0;
+    color: #999;
+    font-size: 13px;
+}
+
+.q-text {
+    margin: 0;
+    padding: 0 8px 16px 84px;
+    color: #444;
+    line-height: 1.6;
+}
+
+.leave-box {
+    max-width: 640px;
+    margin-bottom: 20px;
+    padding: 18px 20px;
+    border: 1px solid #f0c7c2;
+    border-radius: 12px;
+    background: #fdf5f4;
+}
+
+.leave-box p {
+    margin: 0 0 8px;
+    color: #bb2a1c;
+    font-weight: 700;
+}
+
+.leave-box ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #444;
+    line-height: 1.8;
+}
+
+.my-msg a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.my-required {
+    color: #bb2a1c;
+}

@@ -15,9 +15,6 @@ const people_grid = document.getElementById("people-grid");
 const people_msg = document.getElementById("people-msg");
 const seat_grid = document.getElementById("seat-grid");
 const seat_msg = document.getElementById("seat-msg");
-const solo_msg = document.getElementById("solo-msg");
-const discount_row = document.getElementById("discount-row");
-const sum_discount = document.getElementById("sum-discount");
 const sum_people = document.getElementById("sum-people");
 const sum_seats = document.getElementById("sum-seats");
 const sum_total = document.getElementById("sum-total");
@@ -45,7 +42,6 @@ if (!booking || !booking.schedule) {
         .then(result => {
             movie = findById(result.movies, booking.movie);
             theater = findById(result.theaters, booking.theater);
-            addDemoSchedule(result.schedules);
             schedule = findById(result.schedules, booking.schedule);
             return fetch("data/4_CINEON_history.json");
         })
@@ -203,62 +199,7 @@ function segmentOf(col) {
     return { first: aisle_after + 1, last: seat_cols };
 }
 
-function minutesToStart() {
-    const day = booking.date.split("-");
-    const time = schedule.start.split(":");
-    const start_time = new Date(parseInt(day[0]), parseInt(day[1]) - 1, parseInt(day[2]), parseInt(time[0]), parseInt(time[1]));
-    return (start_time.getTime() - new Date().getTime()) / 60000;
-}
-
-function isSoloTime() {
-    const left = minutesToStart();
-    return left > 0 && left <= solo_minutes;
-}
-
-function isSoloMode() {
-    return isSoloTime() && getTotalPeople() === 1;
-}
-
-function isSingleSeat(row, col, taken) {
-    const segment = segmentOf(col);
-    const left_closed = col === segment.first || hasItem(taken, row + (col - 1));
-    const right_closed = col === segment.last || hasItem(taken, row + (col + 1));
-    return !hasItem(taken, row + col) && left_closed && right_closed;
-}
-
-function findSoloSeat(taken) {
-    for (const row of row_order) {
-        for (let col = 1; col <= seat_cols; col++) {
-            if (isSingleSeat(row, col, taken)) {
-                return row + col;
-            }
-        }
-    }
-    return "";
-}
-
-function getDiscount() {
-    if (!isSoloMode() || picked_seats.length !== 1) {
-        return 0;
-    }
-    const seat = picked_seats[0];
-    const row = seat[0];
-    const col = parseInt(seat.replace(row, ""));
-    if (!isSingleSeat(row, col, getTakenSeats())) {
-        return 0;
-    }
-    for (const type of people_types) {
-        if (people[type.id] === 1) {
-            return type.price * solo_rate;
-        }
-    }
-    return 0;
-}
-
 function getBlockedSeats(taken) {
-    if (isSoloTime()) {
-        return [];
-    }
     const remain = getTotalPeople() - picked_seats.length;
     if (remain <= 0) {
         return [];
@@ -353,16 +294,6 @@ function recommendSeats() {
         return;
     }
 
-    if (isSoloMode()) {
-        const solo_seat = findSoloSeat(getTakenSeats());
-        if (solo_seat !== "") {
-            picked_seats.push(solo_seat);
-            recommended.push(solo_seat);
-            seat_msg.innerText = "혼영석을 추천 좌석으로 미리 선택했습니다.";
-            return;
-        }
-    }
-
     const found = findSeats(count, getTakenSeats());
     if (found === null) {
         seat_msg.innerText = "함께 앉을 수 있는 좌석이 없습니다. 좌석을 직접 선택해주세요.";
@@ -399,16 +330,10 @@ function drawSeats() {
             } else if (hasItem(picked_seats, seat)) {
                 checked = "checked";
                 state = ", 선택됨";
-                if (isSoloMode() && isSingleSeat(row, col, taken)) {
-                    class_name = "solo";
-                    state = ", 혼영석 선택됨";
-                } else if (hasItem(recommended, seat)) {
+                if (hasItem(recommended, seat)) {
                     class_name = "rec";
                     state = ", 추천 좌석";
                 }
-            } else if (isSoloMode() && isSingleSeat(row, col, taken)) {
-                class_name = "solo";
-                state = ", 혼영석 할인";
             } else if (hasItem(blocked, seat)) {
                 disabled = "disabled";
                 class_name = "blocked";
@@ -491,22 +416,7 @@ function drawSummary() {
         sum_seats.innerText = "-";
     }
 
-    const discount = getDiscount();
-    if (discount > 0) {
-        sum_discount.innerText = "-" + discount.toLocaleString() + "원";
-        discount_row.hidden = false;
-    } else {
-        discount_row.hidden = true;
-    }
-    sum_total.innerText = (getTotalPrice() - discount).toLocaleString() + "원";
-
-    if (isSoloMode()) {
-        solo_msg.innerText = `상영 ${solo_minutes}분 전이라 혼영석(양옆이 막힌 1석)을 ${solo_rate * 100}% 할인합니다.`;
-    } else if (isSoloTime()) {
-        solo_msg.innerText = `상영 ${solo_minutes}분 전 회차입니다. 1명이 예매하면 혼영석을 할인받을 수 있습니다.`;
-    } else {
-        solo_msg.innerText = "";
-    }
+    sum_total.innerText = getTotalPrice().toLocaleString() + "원";
 
     const total = getTotalPeople();
     next_btn.disabled = total === 0 || picked_seats.length !== total;
@@ -516,8 +426,7 @@ function saveBooking() {
     booking.people = people;
     booking.seats = getSortedSeats();
     booking.total = getTotalPrice();
-    booking.discount = getDiscount();
-    booking.price = booking.total - booking.discount;
+    booking.price = booking.total;
     booking.title = movie.title;
     booking.age = movie.age;
     booking.poster = movie.poster;

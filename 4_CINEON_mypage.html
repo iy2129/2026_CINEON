@@ -49,12 +49,6 @@
                                 <li><a href="4_CINEON_index.html#events" title="제휴/할인">제휴/할인</a></li>
                             </ul>
                         </li>
-                        <li><a href="#" title="스토어">스토어</a>
-                            <ul class="submenu">
-                                <li><a href="#" title="매점">매점</a></li>
-                                <li><a href="#" title="굿즈">굿즈</a></li>
-                            </ul>
-                        </li>
                     </ul>
                 </nav>
 
@@ -62,9 +56,9 @@
                     <a href="4_CINEON_login.html" title="로그인">로그인</a>
                     <a href="4_CINEON_signup.html" title="회원가입">회원가입</a>
 
-                    <button type="button" class="icon-btn">
-                        <img src="images/4_icon_search.svg" alt="검색 아이콘" width="24" height="24">
-                    </button>
+                    <a class="icon-btn" href="4_CINEON_index.html#search" title="영화 검색">
+                        <img src="images/4_icon_search.svg" alt="영화 검색" width="24" height="24">
+                    </a>
                 </div>
             </div>
         </header>
@@ -96,9 +90,9 @@
                             </ul>
                         </div>
                         <div class="mypage-menu-group">
-                            <h2>문의 내역</h2>
+                            <h2>1:1 문의</h2>
                             <ul>
-                                <li><a href="#inquiries">내 문의 내역</a></li>
+                                <li><a href="#inquiries">문의하기/내 문의 내역</a></li>
                             </ul>
                         </div>
                         <div class="mypage-menu-group">
@@ -259,6 +253,79 @@
                         <p>이 화면은 준비 중입니다.</p>
                     </section>
 
+                    <section class="my-section" data-route="#inquiries" aria-labelledby="my-inquiry-title" hidden>
+                        <h2 id="my-inquiry-title">1:1 문의</h2>
+                        <h3 class="my-sub-title">문의하기</h3>
+                        <form class="my-form" id="inquiry-form">
+                            <div class="my-field">
+                                <label for="inquiry-type">문의 유형</label>
+                                <select id="inquiry-type" required>
+                                    <option value="">선택해 주세요</option>
+                                    <option value="예매/결제">예매/결제</option>
+                                    <option value="취소/환불">취소/환불</option>
+                                    <option value="회원/포인트">회원/포인트</option>
+                                    <option value="기타">기타</option>
+                                </select>
+                            </div>
+                            <div class="my-field">
+                                <label for="inquiry-title">제목</label>
+                                <input type="text" id="inquiry-title" required>
+                            </div>
+                            <div class="my-field">
+                                <label for="inquiry-text">내용</label>
+                                <textarea id="inquiry-text" rows="5" required></textarea>
+                            </div>
+                            <button type="submit" class="t-btn my-submit">문의 등록</button>
+                        </form>
+                        <h3 class="my-sub-title">내 문의 내역 <span id="inquiry-total">0</span>건</h3>
+                        <ul class="inquiry-list" id="inquiry-list"></ul>
+                    </section>
+
+                    <section class="my-section" data-route="#profile-settings" aria-labelledby="my-profile-title" hidden>
+                        <h2 id="my-profile-title">회원정보수정</h2>
+                        <form class="my-form" id="profile-form">
+                            <div class="my-field">
+                                <label for="profile-id">아이디</label>
+                                <input type="text" id="profile-id" readonly>
+                            </div>
+                            <div class="my-field">
+                                <label for="profile-name">닉네임</label>
+                                <input type="text" id="profile-name">
+                            </div>
+                            <div class="my-field">
+                                <label for="profile-new">새 비밀번호</label>
+                                <input type="password" id="profile-new" placeholder="바꾸지 않으려면 비워 두세요">
+                            </div>
+                            <div class="my-field">
+                                <label for="profile-confirm">새 비밀번호 확인</label>
+                                <input type="password" id="profile-confirm">
+                            </div>
+                            <div class="my-field">
+                                <label for="profile-current">현재 비밀번호 <span class="my-required" aria-hidden="true">*</span></label>
+                                <input type="password" id="profile-current" required>
+                            </div>
+                            <p class="my-msg" id="profile-msg" role="status"></p>
+                            <button type="submit" class="t-btn my-submit">저장</button>
+                        </form>
+                    </section>
+
+                    <section class="my-section" data-route="#account-withdrawal" aria-labelledby="my-leave-title" hidden>
+                        <h2 id="my-leave-title">회원탈퇴</h2>
+                        <div class="leave-box">
+                            <p>탈퇴하면 아래 정보가 모두 삭제되고 다시 되돌릴 수 없습니다.</p>
+                            <ul id="leave-list"></ul>
+                        </div>
+                        <form class="my-form" id="leave-form">
+                            <div class="my-field">
+                                <label for="leave-password">현재 비밀번호 <span class="my-required" aria-hidden="true">*</span></label>
+                                <input type="password" id="leave-password" autocomplete="current-password" required>
+                            </div>
+                            <label class="my-check"><input type="checkbox" id="leave-agree" required> 안내 내용을 확인했으며 탈퇴에 동의합니다.</label>
+                            <p class="my-msg" id="leave-msg" role="status"></p>
+                            <button type="submit" class="t-btn my-submit danger">탈퇴하기</button>
+                        </form>
+                    </section>
+
                     <section class="my-section" data-route="#bookings #watched #canceled" aria-labelledby="my-booking-title" hidden>
                         <h2 id="my-booking-title">예매/관람 내역</h2>
                         <nav class="my-tabs" aria-label="예매 내역 구분">
@@ -334,5 +401,6 @@
         <script src="js/4_CINEON_common.js"></script>
         <script src="js/4_CINEON_mypage.js"></script>
         <script src="js/4_CINEON_mybooking.js"></script>
+        <script src="js/4_CINEON_myaccount.js"></script>
     </body>
 </html>
