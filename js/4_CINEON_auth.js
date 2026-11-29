@@ -116,10 +116,6 @@ function showMypageAccount(account) {
     }
     if (!account) {
         mypageLayout.hidden = true;
-        if (mypageLayout.classList.contains("my-review-main") &&
-            new URLSearchParams(window.location.search).get("edit") === "1") {
-            sessionStorage.setItem("cineon_after_login", "4_CINEON_myreview.html" + window.location.search);
-        }
         window.location.replace(loginLink.href);
         return;
     }

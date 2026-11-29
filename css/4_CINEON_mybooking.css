@@ -16,7 +16,7 @@
     display: flex;
     gap: 4px;
     margin-bottom: 16px;
-    border-bottom: 1px solid #e8e5e4;
+    border-bottom: 1px solid #e3e3e3;
 }
 
 .my-tabs a {
@@ -35,7 +35,7 @@
 
 .my-tabs a:hover,
 .my-tabs a[aria-current="page"] {
-    color: #400f0b;
+    color: #242424;
 }
 
 .my-tabs a[aria-current="page"] {
@@ -45,14 +45,14 @@
 
 .my-guide {
     margin: 0 0 12px;
-    color: #626262;
+    color: #555;
     font-size: 14px;
     line-height: 1.5;
 }
 
 .my-msg {
     margin: 0 0 12px;
-    color: #bb2a1c;
+    color: #242424;
     font-size: 14px;
     font-weight: 600;
 }
@@ -63,14 +63,14 @@
 
 .my-empty {
     padding: 48px 0;
-    color: #626262;
+    color: #555;
     text-align: center;
     list-style: none;
 }
 
 .my-empty a {
     margin-left: 6px;
-    color: #400f0b;
+    color: #242424;
     font-weight: 600;
 }
 
@@ -93,7 +93,7 @@
 }
 
 .ticket.canceled {
-    background: #f7f5f4;
+    background: #f3f3f4;
 }
 
 .ticket.canceled .t-poster {
@@ -136,7 +136,7 @@
 .t-info dt {
     flex-shrink: 0;
     width: 32px;
-    color: #626262;
+    color: #555;
 }
 
 .t-info dd {
@@ -145,7 +145,7 @@
 }
 
 .t-info small {
-    color: #bb2a1c;
+    color: #242424;
 }
 
 .t-number {
@@ -166,7 +166,7 @@
 
 .t-note {
     margin: 0;
-    color: #626262;
+    color: #555;
     font-size: 12px;
     word-break: keep-all;
 }
@@ -174,9 +174,9 @@
 .t-btn {
     display: block;
     padding: 10px 0;
-    border: 1px solid #400f0b;
+    border: 1px solid #242424;
     border-radius: 8px;
-    background: #400f0b;
+    background: #242424;
     color: #fff;
     font: inherit;
     font-size: 14px;
@@ -186,7 +186,7 @@
 
 .t-btn.line {
     background: #fff;
-    color: #400f0b;
+    color: #242424;
 }
 
 .t-btn:hover {
@@ -196,8 +196,8 @@
 .t-badge {
     padding: 2px 8px;
     border-radius: 10px;
-    background: #ece6e4;
-    color: #400f0b;
+    background: #e3e3e3;
+    color: #242424;
     font-size: 12px;
     font-weight: 700;
 }
@@ -222,12 +222,12 @@
     flex: 1;
     padding: 18px 20px;
     border-radius: 12px;
-    background: #f6f5f5;
+    background: #f3f3f4;
 }
 
 .my-summary p {
     margin: 0 0 6px;
-    color: #626262;
+    color: #555;
     font-size: 14px;
 }
 
@@ -236,7 +236,7 @@
 }
 
 .my-summary div:first-child strong {
-    color: #bb2a1c;
+    color: #242424;
 }
 
 .my-filter {
@@ -253,21 +253,21 @@
 .my-filter span {
     display: block;
     padding: 7px 16px;
-    border: 1px solid #e1dddc;
+    border: 1px solid #e3e3e3;
     border-radius: 18px;
-    color: #626262;
+    color: #555;
     font-size: 14px;
     cursor: pointer;
 }
 
 .my-filter input:checked + span {
-    border-color: #400f0b;
-    background: #400f0b;
+    border-color: #242424;
+    background: #242424;
     color: #fff;
 }
 
 .my-filter input:focus-visible + span {
-    outline: 2px solid #400f0b;
+    outline: 2px solid #242424;
     outline-offset: 2px;
 }
 
@@ -288,13 +288,13 @@
 .point-table th {
     padding: 10px;
     border-top: 2px solid #242424;
-    border-bottom: 1px solid #e1dddc;
+    border-bottom: 1px solid #e3e3e3;
     font-weight: 600;
 }
 
 .point-table td {
     padding: 12px 10px;
-    border-bottom: 1px solid #e8e5e4;
+    border-bottom: 1px solid #e3e3e3;
     text-align: center;
 }
 
@@ -303,12 +303,12 @@
 }
 
 .point-table .plus {
-    color: #bb2a1c;
+    color: #242424;
     font-weight: 600;
 }
 
 .point-table .minus {
-    color: #626262;
+    color: #555;
     font-weight: 600;
 }
 
@@ -318,7 +318,7 @@
     align-items: center;
     margin-bottom: 12px;
     padding: 18px 20px;
-    border: 1px solid #e1dddc;
+    border: 1px solid #e3e3e3;
     border-left: 6px solid var(--cineon-booking-color);
     border-radius: 10px;
 }
@@ -331,7 +331,7 @@
 .c-value {
     flex-shrink: 0;
     width: 90px;
-    font-size: 20px;
+    font-size: 24px;
 }
 
 .coupon div {
@@ -348,13 +348,13 @@
 
 .c-date {
     margin: 0;
-    color: #626262;
-    font-size: 13px;
+    color: #555;
+    font-size: 14px;
 }
 
 .c-state {
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .my-form {
@@ -380,12 +380,12 @@
     box-sizing: border-box;
     width: 100%;
     padding: 11px 12px;
-    border: 1px solid #d6d2d1;
+    border: 1px solid #ddd;
     border-radius: 8px;
     background: #fff;
     color: #242424;
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .my-field textarea {
@@ -395,7 +395,7 @@
 .my-field input:focus,
 .my-field select:focus,
 .my-field textarea:focus {
-    border-color: #400f0b;
+    border-color: #242424;
     outline: 2px solid rgb(64 15 11 / 15%);
 }
 
@@ -404,8 +404,8 @@
 }
 
 .t-btn.danger {
-    border-color: #bb2a1c;
-    background: #bb2a1c;
+    border-color: #242424;
+    background: #242424;
 }
 
 .t-btn:disabled {
@@ -427,8 +427,12 @@
     font-size: 18px;
 }
 
+#inquiry-form + .my-sub-title {
+    margin-top: 32px;
+}
+
 .my-sub-title span {
-    color: #bb2a1c;
+    color: #242424;
 }
 
 .inquiry-list {
@@ -439,7 +443,7 @@
 }
 
 .inquiry {
-    border-bottom: 1px solid #e8e5e4;
+    border-bottom: 1px solid #e3e3e3;
 }
 
 .q-head {
@@ -452,8 +456,8 @@
 
 .q-state {
     flex-shrink: 0;
-    background: #ece6e4;
-    color: #626262;
+    background: #e3e3e3;
+    color: #555;
     width: 64px;
     padding: 3px 0;
     border-radius: 10px;
@@ -470,7 +474,7 @@
 .q-meta {
     flex-shrink: 0;
     color: #999;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .q-text {
@@ -484,14 +488,14 @@
     max-width: 640px;
     margin-bottom: 20px;
     padding: 18px 20px;
-    border: 1px solid #f0c7c2;
+    border: 1px solid #dedede;
     border-radius: 12px;
-    background: #fdf5f4;
+    background: #f5f5f5;
 }
 
 .leave-box p {
     margin: 0 0 8px;
-    color: #bb2a1c;
+    color: #242424;
     font-weight: 700;
 }
 
@@ -508,5 +512,9 @@
 }
 
 .my-required {
-    color: #bb2a1c;
+    color: var(--cineon-booking-color);
+}
+
+#leave-agree {
+    accent-color: var(--cineon-booking-color);
 }

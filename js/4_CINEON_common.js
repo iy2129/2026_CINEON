@@ -1,6 +1,120 @@
 const week_names = ["일", "월", "화", "수", "목", "금", "토"];
 const cancel_minutes = 20;
 
+function loadSharedLayout() {
+    const navigation = document.querySelector("[data-shared-nav]");
+    const footer = document.querySelector("[data-shared-footer]");
+    if (!navigation || !footer) {
+        return;
+    }
+    fetch("templates/4_CINEON_layout.html")
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+            return response.text();
+        })
+        .then(function (html) {
+            const layout = new DOMParser().parseFromString(html, "text/html");
+            navigation.replaceChildren(...layout.querySelector(".main-nav").childNodes);
+            footer.replaceChildren(...layout.querySelector(".site-footer").childNodes);
+        })
+        .catch(function (error) {
+            console.error("공통 메뉴와 푸터를 불러오지 못했습니다.", error);
+        });
+}
+
+loadSharedLayout();
+
+function setupTooltips() {
+    const controls = 'a[href], button, input:not([type="hidden"]), select, textarea, label, summary, [role="button"], img[alt]';
+    const generatedTitles = new WeakMap();
+    const clean = value => (value || "").replace(/\s+/g, " ").trim();
+    const namedBy = element => (element.getAttribute("aria-labelledby") || "").split(/\s+/)
+        .map(id => document.getElementById(id)?.textContent || "").join(" ");
+
+    function addTooltip(element) {
+        const oldTitle = element.getAttribute("title");
+        if (oldTitle && oldTitle !== generatedTitles.get(element)) {
+            return;
+        }
+        let label = element.getAttribute("aria-label") || namedBy(element);
+        if (element.matches("img")) {
+            if (!element.closest("a, button, label")) {
+                label = element.alt;
+            }
+        } else if (element.matches("label")) {
+            label = element.control?.getAttribute("aria-label") || element.textContent;
+        } else if (element.matches("input, select, textarea")) {
+            label = clean(label) || Array.from(element.labels || [], item => item.textContent).join(" ");
+            label = clean(label) || (element.matches("select") && element.options[0]?.value === ""
+                ? element.options[0].textContent : "");
+        } else {
+            label = clean(label) || element.textContent;
+            label = clean(label) || element.querySelector("img[alt]")?.alt;
+        }
+        const title = clean(label);
+        if (title) {
+            element.setAttribute("title", title);
+            generatedTitles.set(element, title);
+        }
+    }
+
+    function scan(element) {
+        if (element.nodeType !== Node.ELEMENT_NODE) {
+            return;
+        }
+        if (element.matches(controls)) {
+            addTooltip(element);
+        }
+        element.querySelectorAll(controls).forEach(addTooltip);
+    }
+
+    scan(document.body);
+    const observer = new MutationObserver(function (records) {
+        for (const record of records) {
+            const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+            const control = target?.closest(controls);
+            if (control) {
+                addTooltip(control);
+            }
+            if (target?.matches("input")) {
+                for (const label of target.labels || []) {
+                    addTooltip(label);
+                }
+            }
+            record.addedNodes.forEach(scan);
+        }
+    });
+    observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["aria-label", "aria-labelledby", "alt"]
+    });
+}
+
+setupTooltips();
+
+function isBookingHistoryNavigation() {
+    return performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+}
+
+function takeBookingReturn(step) {
+    const returning = sessionStorage.getItem("cineon_booking_return") === step;
+    if (returning) {
+        sessionStorage.removeItem("cineon_booking_return");
+    }
+    return returning;
+}
+
+for (const link of document.querySelectorAll("[data-booking-return]")) {
+    link.addEventListener("click", function () {
+        sessionStorage.setItem("cineon_booking_return", link.dataset.bookingReturn);
+    });
+}
+
 function twoDigits(num) {
     if (num < 10) {
         return "0" + num;
@@ -61,6 +175,13 @@ function getUser() {
     return localStorage.getItem("cineon-current-user");
 }
 
+function movieReviewHref(movieId) {
+    if (movieId === "chiikawa" || movieId === "tazza") {
+        return (movieId === "chiikawa" ? "4_CINEON_movie01.html" : "4_CINEON_movie02.html") + "#movie-panel-reviews";
+    }
+    return "#";
+}
+
 function requireLogin(back_page) {
     if (getUser()) {
         return true;
@@ -96,8 +217,13 @@ function loadReservations(samples) {
             if (!saved.user) {
                 saved.user = item.user;
             }
-            if (saved.user === item.user && item.date) {
-                saved.date = item.date;
+            if (saved.user === item.user) {
+                if (item.date) {
+                    saved.date = item.date;
+                }
+                if (item.booked) {
+                    saved.booked = item.booked;
+                }
             }
         }
     }
@@ -195,4 +321,55 @@ function loadWatched() {
         })
         .then((response) => response.json())
         .then((history) => getWatched(data, loadReservations(history.reservations)));
+}
+
+const sampleReviewDate = "2026-11-24T12:00:00+09:00";
+
+function makeReviewCard(movie, isPersonal = false) {
+    const review = movie.review;
+    const card = document.createElement("article");
+    card.className = "movie-card review-card";
+    card.innerHTML = '<header class="review-author"><img class="review-avatar" alt="" width="36" height="36">' +
+        '<div class="review-byline"><div class="review-name"><strong></strong><span class="review-meta"><span class="review-time"></span>' +
+        '<span class="review-rating"><img src="images/4_icon_star.svg" alt="" width="16" height="16"><strong></strong></span>' +
+        '</span></div><h3 class="review-film-title"></h3></div>' +
+        '<img class="review-poster" alt="" width="46" height="64"></header>' +
+        '<p class="review-text"></p>' +
+        '<footer class="review-stats">' +
+        '<span><img src="images/4_icon_thumb_up.svg" alt="좋아요" width="18" height="18"><span class="review-like-count"></span></span></footer>';
+
+    const avatar = card.querySelector(".review-avatar");
+    if (isPersonal) {
+        avatar.remove();
+        card.querySelector(".review-name > strong").remove();
+        card.querySelector(".review-byline").prepend(card.querySelector(".review-film-title"));
+    } else if (review.avatar) {
+        avatar.src = review.avatar;
+    } else {
+        const placeholder = document.createElement("span");
+        placeholder.className = "review-avatar-placeholder";
+        placeholder.setAttribute("aria-hidden", "true");
+        avatar.replaceWith(placeholder);
+    }
+    if (!isPersonal) {
+        card.querySelector(".review-name > strong").innerText = review.author;
+    }
+    card.querySelector(".review-time").innerText = review.dateLabel ?? (review.daysAgo === 0 ? "오늘" : review.daysAgo + "일 전");
+    card.querySelector(".review-rating strong").innerText = review.rating.toFixed(1);
+    card.querySelector(".review-rating").setAttribute("aria-label", "5점 만점에 " + review.rating + "점");
+    card.querySelector(".review-text").innerText = review.text;
+    card.querySelector(".review-like-count").innerText = review.likes;
+    const poster = card.querySelector(".review-poster");
+    if (isPersonal) {
+        poster.remove();
+    } else {
+        poster.src = movie.poster;
+        poster.alt = movie.title + " 포스터";
+    }
+    const title = card.querySelector(".review-film-title");
+    const link = document.createElement("a");
+    link.href = movie.detail;
+    link.innerText = movie.title;
+    title.appendChild(link);
+    return card;
 }

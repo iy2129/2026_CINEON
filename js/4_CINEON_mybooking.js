@@ -2,7 +2,6 @@ const my_sections = document.querySelectorAll(".my-section");
 const service_view = document.querySelector(".mypage-service-view");
 const profile_view = document.querySelector(".mypage-profile-view");
 const ticket_list = document.getElementById("ticket-list");
-const booking_guide = document.getElementById("booking-guide");
 const booking_msg = document.getElementById("booking-msg");
 const my_tabs = document.querySelectorAll(".my-tabs a");
 
@@ -28,7 +27,7 @@ fetch("data/4_CINEON_data.json")
     })
     .catch((error) => {
         console.log(error);
-        booking_guide.innerText = "내역을 불러오지 못했습니다. Live Server로 열었는지 확인해 주세요.";
+        booking_msg.innerText = "내역을 불러오지 못했습니다. Live Server로 열었는지 확인해 주세요.";
     });
 
 function saveReservations() {
@@ -145,7 +144,7 @@ function ticketButtons(ticket, state) {
             <button type="button" class="t-btn" data-cancel="${id}">예매 취소</button>`;
     }
     if (state === "watched") {
-        return `<a class="t-btn" href="4_CINEON_myreview.html?movie=${ticket.movie.id}">관람평 쓰기</a>
+        return `<a class="t-btn" href="${movieReviewHref(ticket.movie.id)}">관람평 쓰기</a>
             <button type="button" class="t-btn line" data-again="${ticket.movie.id}">다시 예매</button>`;
     }
     return `<p class="t-note">전액 환불</p>`;
@@ -168,17 +167,11 @@ function priceText(item) {
 
 function drawTickets(state) {
     const tickets = getTickets(state);
-    const guides = {
-        booked: "관람 예정인 예매입니다. 상영 20분 전까지 취소할 수 있습니다.",
-        watched: "상영이 끝난 예매입니다. 관람평을 남기거나 같은 영화를 다시 예매할 수 있습니다.",
-        canceled: "취소한 예매입니다."
-    };
     const empties = {
         booked: `예매한 영화가 없습니다. <a href="4_CINEON_timetable.html">상영시간표 보러 가기</a>`,
         watched: "아직 관람한 영화가 없습니다.",
         canceled: "취소한 예매가 없습니다."
     };
-    booking_guide.innerText = guides[state];
 
     if (tickets.length === 0) {
         ticket_list.innerHTML = `<li class="my-empty">${empties[state]}</li>`;

@@ -23,34 +23,7 @@
 
                 <a href="4_CINEON_index.html" class="logo" title="CINE:ON 홈">CINE:ON</a>
 
-                <nav class="main-nav">
-                    <div class="submenu-background"></div>
-                    <ul class="nav-list">
-                        <li><a href="4_CINEON_index.html#movies" title="영화">영화</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#movies" title="전체영화">전체영화</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="예매">예매</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="상영시간표">상영시간표</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="영화관">영화관</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="전체영화관">전체영화관</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_index.html#events" title="이벤트">이벤트</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#events" title="진행중 이벤트">진행중 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="지난 이벤트">지난 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="시사회">시사회</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="제휴/할인">제휴/할인</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </nav>
+                <nav class="main-nav" data-shared-nav aria-label="주 메뉴"></nav>
 
                 <div class="user-menu">
                     <a href="4_CINEON_login.html" title="로그인">로그인</a>
@@ -67,8 +40,7 @@
             <aside class="mypage-sidebar" aria-labelledby="mypage-title">
                 <div class="mypage-sidebar-inner">
                     <h1 class="section-heading" id="mypage-title"><a href="#home">MY CINE:ON</a></h1>
-                    <p class="mypage-account-label" id="mypage-account-label">나의 계정</p>
-                    <nav class="mypage-menu" aria-labelledby="mypage-account-label">
+                    <nav class="mypage-menu" aria-label="마이페이지 메뉴">
                         <div class="mypage-menu-group">
                             <h2>예매관리</h2>
                             <ul>
@@ -198,7 +170,7 @@
                                     <a href="#ratings" class="mypage-activity-all">관람평 전체 보기 <span aria-hidden="true">›</span></a>
                                 </header>
                                 <p class="mypage-activity-empty mypage-activity-ratings-empty">아직 작성한 관람평이 없어요.</p>
-                                <ul class="mypage-activity-posters mypage-activity-ratings"></ul>
+                                <ul class="mypage-activity-ratings"></ul>
                             </section>
                             <section class="mypage-activity-section" aria-labelledby="mypage-activity-wishes-title">
                                 <header class="mypage-activity-heading">
@@ -230,8 +202,8 @@
 
                     <section class="mypage-panel mypage-calendar-review-view" aria-labelledby="mypage-calendar-reviews-title" hidden>
                         <header class="mypage-calendar-review-header">
+                            <a href="#calendar" class="mypage-follow-back">‹ 캘린더로 돌아가기</a>
                             <h2 id="mypage-calendar-reviews-title" tabindex="-1"></h2>
-                            <a href="#calendar">‹ 캘린더</a>
                         </header>
                         <p class="mypage-calendar-month-empty" role="status" hidden>이 달에 관람한 영화가 없어요.</p>
                         <div class="mypage-calendar-review-groups"></div>
@@ -248,6 +220,68 @@
                         </ul>
                     </section>
 
+                    <section class="mypage-public-profile" aria-labelledby="mypage-public-name" hidden>
+                        <a href="#followers" class="mypage-follow-back">‹ 팔로우 목록</a>
+                        <header class="mypage-profile-card mypage-public-header">
+                            <div class="mypage-profile-identity">
+                                <span class="mypage-avatar"><img src="images/4_avatar-capybara.png" alt="카피바랑 프로필 사진"></span>
+                                <div>
+                                    <h2 id="mypage-public-name" class="mypage-nickname" tabindex="-1">카피바랑</h2>
+                                    <div class="mypage-followers">
+                                        <a href="#profile-capybara-followers">팔로워 <strong data-public-count="followers">0</strong></a>
+                                        <a href="#profile-capybara-following">팔로잉 <strong data-public-count="following">0</strong></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="mypage-follow-button" data-profile-id="capybara">팔로우</button>
+                        </header>
+                        <nav class="mypage-public-tabs" aria-label="카피바랑 프로필">
+                            <a href="#profile-capybara">홈</a>
+                            <a href="#profile-capybara-activity">활동</a>
+                        </nav>
+                        <p class="mypage-public-message" role="status"></p>
+                        <section class="mypage-panel" data-public-view="home" aria-label="카피바랑 홈">
+                            <div class="mypage-summary">
+                                <section class="mypage-card mypage-genres-card">
+                                    <h2>영화 선호 장르</h2>
+                                    <div class="mypage-card-body"><ul class="mypage-genres mypage-public-genres"></ul></div>
+                                </section>
+                                <section class="mypage-card mypage-tags-card">
+                                    <h2>영화 선호 태그</h2>
+                                    <div class="mypage-card-body"><ul class="mypage-tags mypage-public-tags"></ul></div>
+                                </section>
+                            </div>
+                            <section class="mypage-history">
+                                <h2>영화 관람 내역 <span class="mypage-history-count mypage-public-history-count"></span></h2>
+                                <ul id="mypage-public-history" class="mypage-posters mypage-public-history"></ul>
+                            </section>
+                        </section>
+                        <section class="mypage-panel" data-public-view="activity" aria-label="카피바랑 활동" hidden>
+                            <section class="mypage-activity-section" aria-labelledby="mypage-public-reviews-title">
+                                <header class="mypage-activity-heading">
+                                    <h2 id="mypage-public-reviews-title">관람평 <span class="mypage-history-count mypage-public-review-count"></span></h2>
+                                </header>
+                                <p class="mypage-activity-empty mypage-public-reviews-empty" hidden>아직 작성한 관람평이 없어요.</p>
+                                <ul class="mypage-activity-ratings mypage-public-reviews"></ul>
+                            </section>
+                            <section class="mypage-activity-section" aria-labelledby="mypage-public-wishes-title">
+                                <header class="mypage-activity-heading">
+                                    <h2 id="mypage-public-wishes-title">찜 <span class="mypage-history-count mypage-public-wish-count"></span></h2>
+                                </header>
+                                <p class="mypage-activity-empty mypage-wishes-empty mypage-public-wishes-empty" hidden>찜한 영화가 없어요.</p>
+                                <ul class="mypage-activity-posters mypage-public-wishes"></ul>
+                            </section>
+                        </section>
+                        <section class="mypage-panel" data-public-view="followers" aria-label="카피바랑 팔로워" hidden>
+                            <h2>팔로워</h2>
+                            <ul class="mypage-follow-list mypage-public-followers"></ul>
+                        </section>
+                        <section class="mypage-panel" data-public-view="following" aria-label="카피바랑 팔로잉" hidden>
+                            <h2>팔로잉</h2>
+                            <ul class="mypage-follow-list mypage-public-following"></ul>
+                        </section>
+                    </section>
+
                     <section class="mypage-service-view" aria-labelledby="mypage-service-title" hidden>
                         <h2 id="mypage-service-title"></h2>
                         <p>이 화면은 준비 중입니다.</p>
@@ -255,7 +289,6 @@
 
                     <section class="my-section" data-route="#inquiries" aria-labelledby="my-inquiry-title" hidden>
                         <h2 id="my-inquiry-title">1:1 문의</h2>
-                        <h3 class="my-sub-title">문의하기</h3>
                         <form class="my-form" id="inquiry-form">
                             <div class="my-field">
                                 <label for="inquiry-type">문의 유형</label>
@@ -327,13 +360,12 @@
                     </section>
 
                     <section class="my-section" data-route="#bookings #watched #canceled" aria-labelledby="my-booking-title" hidden>
-                        <h2 id="my-booking-title">예매/관람 내역</h2>
+                        <h2 id="my-booking-title">예매/관람/취소 내역</h2>
                         <nav class="my-tabs" aria-label="예매 내역 구분">
                             <a href="#bookings">예매 내역 <span id="count-booked">0</span></a>
                             <a href="#watched">관람 내역 <span id="count-watched">0</span></a>
                             <a href="#canceled">취소 내역 <span id="count-canceled">0</span></a>
                         </nav>
-                        <p class="my-guide" id="booking-guide"></p>
                         <p class="my-msg" id="booking-msg" role="status"></p>
                         <ul class="ticket-list" id="ticket-list"></ul>
                     </section>
@@ -396,6 +428,8 @@
                 </div>
             </section>
         </main>
+
+        <footer class="site-footer" data-shared-footer></footer>
 
         <script src="js/4_CINEON_auth.js"></script>
         <script src="js/4_CINEON_common.js"></script>

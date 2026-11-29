@@ -5,7 +5,7 @@ const coupons = couponPanel.querySelectorAll("input");
 const couponDetail = document.querySelector(".payment-coupon-detail");
 const couponNames = [];
 const couponChoice = document.getElementById("payment-coupon-choice");
-const discountCoupon = coupons[0];
+const couponIndexes = [[], []];
 const pointsPanel = document.getElementById("payment-points");
 const pointAmount = document.getElementById("payment-point-amount");
 const pointAll = document.getElementById("payment-point-all");
@@ -14,8 +14,51 @@ const simple = document.getElementById("payment-simple");
 const mobile = document.getElementById("payment-mobile");
 const discountAmount = document.querySelector(".payment-discount-amount");
 const totalAmount = document.querySelector(".sum-total");
-const booking = JSON.parse(localStorage.getItem("cineon_booking"));
+const booking = JSON.parse(sessionStorage.getItem("cineon_booking"));
 const pointRate = 0.01;
+
+fetch("data/4_CINEON_data.json")
+    .then(function (response) {
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+        return response.json();
+    })
+    .then(function (data) {
+        const terms = document.querySelector(".payment-terms");
+        for (const [index, term] of data.paymentTerms.entries()) {
+            const item = document.createElement("div");
+            item.className = "payment-term";
+            const row = document.createElement("div");
+            row.className = "payment-term-row";
+            const label = document.createElement("span");
+            label.textContent = term.title;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "payment-terms-view";
+            button.title = term.title + " 내용 보기";
+            button.textContent = "내용보기";
+            const body = document.createElement("p");
+            body.id = "payment-term-body-" + (index + 1);
+            body.className = "payment-term-body";
+            body.textContent = term.body;
+            body.hidden = true;
+            button.setAttribute("aria-controls", body.id);
+            button.setAttribute("aria-expanded", "false");
+            button.addEventListener("click", function () {
+                body.hidden = !body.hidden;
+                button.textContent = body.hidden ? "내용보기" : "닫기";
+                button.title = term.title + (body.hidden ? " 내용 보기" : " 내용 닫기");
+                button.setAttribute("aria-expanded", String(!body.hidden));
+            });
+            row.append(label, button);
+            item.append(row, body);
+            terms.appendChild(item);
+        }
+    })
+    .catch(function (error) {
+        console.error("결제 약관 목록을 불러오지 못했습니다.", error);
+    });
 
 let baseAmount = 0;
 let pointBalance = 0;
@@ -64,25 +107,26 @@ function drawBookingInfo() {
     base.innerText = baseAmount.toLocaleString("ko-KR") + "원";
 }
 
-function makeCouponOption(coupon, index) {
-    for (let j = 1; j < coupons.length; j++) {
-        if (coupons[j].getAttribute("data-name") === coupon.name) {
-            coupons[j].setAttribute("data-count", parseInt(coupons[j].getAttribute("data-count")) + 1);
-            return "";
-        }
+function drawCouponChoices(category, selectedIndex = "") {
+    const label = couponNames[category];
+    couponChoice.setAttribute("aria-label", label + " 선택");
+    couponChoice.replaceChildren(new Option(label + " 선택", ""));
+    for (const index of couponIndexes[category]) {
+        const coupon = wallet.coupons[index];
+        const amount = coupon.amount.toLocaleString("ko-KR");
+        couponChoice.appendChild(new Option(coupon.name + " (" + amount + "원)", index));
     }
-    return '<option value="' + coupon.amount + '" data-index="' + index + '">' +
-        coupon.name + " (" + coupon.amount.toLocaleString("ko-KR") + "원)</option>";
+    couponChoice.value = selectedIndex;
+    couponChoice.dataset.category = String(category);
 }
 
 function drawWallet() {
-    let options = '<option value="">할인쿠폰을 선택해 주세요</option>';
-    for (let i = 0; i < wallet.coupons.length; i++) {
-        if (canUseCoupon(wallet.coupons[i])) {
-            options += makeCouponOption(wallet.coupons[i], i);
+    wallet.coupons.forEach(function (coupon, index) {
+        if (canUseCoupon(coupon)) {
+            const isPass = coupon.kind === "관람권" || coupon.name === "CINE:ON 관람권";
+            couponIndexes[isPass ? 1 : 0].push(index);
         }
-    }
-    couponChoice.innerHTML = options;
+    });
 
     pointBalance = 0;
     for (const point of wallet.points) {
@@ -101,9 +145,7 @@ function drawWallet() {
     for (let i = 0; i < coupons.length; i++) {
         const label = coupons[i].nextElementSibling;
         couponNames[i] = label.innerText;
-        const count = coupons[i] === discountCoupon
-            ? couponChoice.options.length - 1
-            : coupons[i].getAttribute("data-count");
+        const count = couponIndexes[i].length;
         label.innerText = couponNames[i] + "(" + count + ")";
     }
 }
@@ -130,70 +172,50 @@ function updatePayment() {
     couponPanel.hidden = usePoints;
     autoCoupon.disabled = usePoints;
     autoCoupon.parentElement.hidden = usePoints;
-    document.querySelector(".payment-hint").hidden = usePoints;
-
     const useAutoCoupon = !usePoints && autoCoupon.checked;
-    let bestCoupon;
-    let bestChoice = "";
+    let category = Array.from(coupons).findIndex(coupon => coupon.checked);
+    let selectedIndex = "";
 
     if (useAutoCoupon) {
-        for (let i = 1; i < couponChoice.options.length; i++) {
-            const option = couponChoice.options[i];
-            const amount = Number(option.value);
-            if (!option.disabled && amount > discount) {
-                bestCoupon = discountCoupon;
-                bestChoice = option.value;
-                discount = amount;
+        category = -1;
+        for (let i = 0; i < couponIndexes.length; i++) {
+            for (const index of couponIndexes[i]) {
+                if (wallet.coupons[index].amount > discount) {
+                    discount = wallet.coupons[index].amount;
+                    selectedIndex = String(index);
+                    category = i;
+                }
             }
+            coupons[i].checked = false;
         }
-        for (let i = 1; i < coupons.length; i++) {
-            const coupon = coupons[i];
-            const amount = Number(coupon.getAttribute("data-amount"));
-            if (Number(coupon.getAttribute("data-count")) > 0 && amount > discount) {
-                bestCoupon = coupon;
-                discount = amount;
-            }
+        if (category >= 0) {
+            coupons[category].checked = true;
         }
-        for (let i = 0; i < coupons.length; i++) {
-            coupons[i].checked = coupons[i] === bestCoupon;
-        }
-        couponChoice.value = bestCoupon === discountCoupon ? bestChoice : "";
     }
 
-    for (let i = 0; i < coupons.length; i++) {
-        coupons[i].disabled = usePoints || useAutoCoupon;
+    for (const coupon of coupons) {
+        coupon.disabled = usePoints || useAutoCoupon;
     }
-    const showChoice = !usePoints && discountCoupon.checked && couponChoice.options.length > 1;
+
+    const showChoice = !usePoints && category >= 0 && couponIndexes[category].length > 0;
     couponChoice.hidden = !showChoice;
     couponChoice.disabled = !showChoice || useAutoCoupon;
-    couponDetail.hidden = true;
+    couponDetail.hidden = usePoints || showChoice || (category < 0 && !useAutoCoupon);
 
     if (usePoints) {
         discount = readPoints();
     } else if (showChoice) {
-        discount = Number(couponChoice.value);
-    } else {
-        let selectedIndex = -1;
-        for (let i = 0; i < coupons.length; i++) {
-            if (coupons[i].checked) {
-                selectedIndex = i;
-                break;
-            }
+        if (useAutoCoupon || couponChoice.dataset.category !== String(category)) {
+            drawCouponChoices(category, selectedIndex);
         }
-        if (selectedIndex >= 0 || useAutoCoupon) {
-            const selected = coupons[selectedIndex];
-            const hasCoupon = selected && Number(selected.getAttribute("data-count")) > 0;
-            discount = hasCoupon ? Number(selected.getAttribute("data-amount")) : 0;
-            couponDetail.hidden = false;
-            couponDetail.innerText = hasCoupon
-                ? couponNames[selectedIndex] + " · " + discount.toLocaleString("ko-KR") + "원 할인"
-                : "보유한 쿠폰이 없습니다.";
-        }
+        discount = couponChoice.value === "" ? 0 : wallet.coupons[Number(couponChoice.value)].amount;
+    } else if (!couponDetail.hidden) {
+        couponDetail.innerText = "보유한 쿠폰이 없습니다.";
     }
 
     card.hidden = card.disabled = paymentMethod.value !== "card";
     simple.hidden = simple.disabled = paymentMethod.value !== "simple";
-    mobile.hidden = paymentMethod.value !== "mobile";
+    mobile.hidden = mobile.disabled = paymentMethod.value !== "mobile";
 
     if (discount > baseAmount) {
         discount = baseAmount;
@@ -231,19 +253,7 @@ function findUsedCoupon() {
     if (usePoints || currentDiscount === 0) {
         return -1;
     }
-    if (!couponChoice.hidden && couponChoice.value) {
-        return parseInt(couponChoice.querySelector("option:checked").getAttribute("data-index"));
-    }
-    for (let i = 1; i < coupons.length; i++) {
-        if (coupons[i].checked) {
-            for (let j = 0; j < wallet.coupons.length; j++) {
-                if (wallet.coupons[j].name === coupons[i].getAttribute("data-name") && canUseCoupon(wallet.coupons[j])) {
-                    return j;
-                }
-            }
-        }
-    }
-    return -1;
+    return !couponChoice.hidden && couponChoice.value !== "" ? Number(couponChoice.value) : -1;
 }
 
 function isSeatTaken() {
@@ -263,6 +273,7 @@ paymentForm.addEventListener("submit", function (event) {
     event.preventDefault();
     if (isSeatTaken()) {
         alert("이미 예매된 좌석이 포함되어 있습니다. 좌석을 다시 선택해 주세요.");
+        sessionStorage.setItem("cineon_booking_next", "true");
         window.location.href = "4_CINEON_booking.html";
         return;
     }
@@ -316,7 +327,7 @@ paymentForm.addEventListener("submit", function (event) {
     reservations.push(reservation);
     localStorage.setItem("cineon_reservations", JSON.stringify(reservations));
     saveWallet(wallet);
-    localStorage.removeItem("cineon_booking");
+    sessionStorage.removeItem("cineon_booking");
 
     const receipt = {
         id: reservation.id,

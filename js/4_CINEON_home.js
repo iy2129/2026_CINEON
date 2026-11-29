@@ -2,12 +2,11 @@ const ranking = document.querySelector(".ranking-movies");
 const statusTabs = document.querySelectorAll('input[name="movie-status"]');
 const rankingMovieCount = 10;
 
-function releaseCountdown(releaseDate) {
+function daysUntilRelease(releaseDate) {
     const today = new Date();
     const todayDate = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
     const release = new Date(releaseDate);
-    const days = (release.getTime() - todayDate) / (24 * 60 * 60 * 1000);
-    return "D-" + (days > 0 ? days : 1);
+    return (release.getTime() - todayDate) / (24 * 60 * 60 * 1000);
 }
 
 function fillRanking(movies) {
@@ -39,7 +38,7 @@ function makeMovieCard(movie, rank, status) {
     age.alt = movie.ageLabel;
     if (status === "coming-soon") {
         rankLabel.className = "movie-countdown";
-        rankLabel.innerText = releaseCountdown(movie.releaseDate);
+        rankLabel.innerText = "D-" + daysUntilRelease(movie.releaseDate);
     } else {
         rankLabel.innerText = rank;
         rankLabel.hidden = status !== "now";
@@ -68,7 +67,7 @@ function makeMovieCard(movie, rank, status) {
         like.dataset.wishPoster = movie.poster;
     }
     actions.querySelector(".btn-booking").addEventListener("click", function () {
-    localStorage.setItem("cineon_selectedMovie", movie.id);
+        localStorage.setItem("cineon_selectedMovie", movie.id);
     });
     card.appendChild(actions);
     return card;
@@ -82,39 +81,6 @@ function refreshHomeHearts() {
 
 window.addEventListener("storage", refreshHomeHearts);
 window.addEventListener("pageshow", refreshHomeHearts);
-
-function makeReviewCard(movie) {
-    const review = movie.review;
-    const card = document.createElement("article");
-    card.className = "movie-card review-card";
-    card.innerHTML = '<header class="review-author"><img class="review-avatar" alt="" width="36" height="36">' +
-        '<div class="review-byline"><div class="review-name"><strong></strong><span class="review-meta"><span class="review-time"></span>' +
-        '<span class="review-rating"><img src="images/4_icon_star.svg" alt="" width="16" height="16"><strong></strong></span>' +
-        '</span></div><h3 class="review-film-title"></h3></div>' +
-        '<img class="review-poster" alt="" width="46" height="64"></header>' +
-        '<p class="review-text"></p>' +
-        '<footer class="review-stats">' +
-        '<span><img src="images/4_icon_thumb_up.svg" alt="좋아요" width="18" height="18"><span class="review-like-count"></span></span></footer>';
-
-    card.querySelector(".review-avatar").src = review.avatar;
-    card.querySelector(".review-byline strong").innerText = review.author;
-    card.querySelector(".review-time").innerText = review.daysAgo === 0 ? "오늘" : review.daysAgo + "일 전";
-    card.querySelector(".review-rating strong").innerText = review.rating.toFixed(1);
-    card.querySelector(".review-rating").setAttribute("aria-label", "5점 만점에 " + review.rating + "점");
-    card.querySelector(".review-text").innerText = review.text;
-    card.querySelector(".review-like-count").innerText = review.likes;
-    card.querySelector(".review-poster").src = movie.poster;
-    const title = card.querySelector(".review-film-title");
-    title.innerText = movie.title;
-    if (movie.detail !== "#") {
-        const link = document.createElement("a");
-        link.href = movie.detail;
-        link.innerText = movie.title;
-        title.innerText = "";
-        title.appendChild(link);
-    }
-    return card;
-}
 
 function setupSlider(section, makeCard = makeMovieCard) {
     const list = section.querySelector(".movie-list");
@@ -154,8 +120,7 @@ function setupSlider(section, makeCard = makeMovieCard) {
 
 const showRanking = setupSlider(ranking);
 const reviewSlider = document.querySelector(".review-slider");
-const reviewMore = document.querySelector(".review-more");
-const showReviews = setupSlider(reviewSlider, makeReviewCard);
+const showReviews = setupSlider(reviewSlider, movie => makeReviewCard(movie));
 
 function likeText(likes) {
     if (likes >= 1000) {
@@ -174,20 +139,15 @@ function makeHomeMovie(movie, reviews) {
                 rating: item.rating,
                 text: item.text,
                 daysAgo: daysAgo(item.date),
-                likes: item.likes,
-                comments: item.comments
+                likes: item.likes
             };
         }
-    }
-    let detail = movie.detail;
-    if (!detail) {
-        detail = "4_CINEON_timetable.html";
     }
     return {
         id: movie.id,
         title: movie.title,
         poster: movie.poster,
-        detail: detail,
+        detail: movie.detail || "#",
         ageIcon: ageFile(movie.age),
         ageLabel: ageText(movie.age),
         summary: movie.summary,
@@ -199,41 +159,110 @@ function makeHomeMovie(movie, reviews) {
     };
 }
 
-let siteData = null;
-fetch("data/4_CINEON_data.json")
-    .then(function (response) {
+function fetchHomeJson(path) {
+    return fetch(path).then(function (response) {
+        if (!response.ok) {
+            throw new Error(path + ": HTTP " + response.status);
+        }
         return response.json();
-    })
-<<<<<<< HEAD
-    .then(function (movies) {
-        const current = fillRanking(movies.now);
-        const upcoming = movies.now.slice();
+    });
+}
+
+function renderHomeSections(data) {
+    const support = document.querySelector(".support-links");
+    for (const item of data.supportLinks) {
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.title = item.label;
+        const icon = document.createElement("img");
+        icon.src = item.image;
+        icon.alt = "";
+        const label = document.createElement("span");
+        label.textContent = item.label;
+        link.append(icon, label);
+        support.appendChild(link);
+    }
+    const featured = document.querySelector(".curation-featured");
+    const curationCards = document.querySelector(".curation-cards");
+    data.home.curation.forEach(function (id, index) {
+        const movie = findById(data.movies, id);
+        if (!movie) {
+            return;
+        }
+        const poster = document.createElement("a");
+        poster.className = "movie-poster";
+        poster.href = movie.detail || "#";
+        poster.title = movie.title;
+        const image = document.createElement("img");
+        image.src = movie.poster;
+        image.alt = movie.title + " 포스터";
+        poster.appendChild(image);
+        if (index === 0) {
+            featured.appendChild(poster);
+        } else {
+            const card = document.createElement("article");
+            card.className = "curation-card";
+            card.appendChild(poster);
+            curationCards.appendChild(card);
+        }
+    });
+
+    const eventList = document.querySelector(".event-list");
+    for (const event of data.home.events) {
+        const card = document.createElement("a");
+        card.className = "event-card";
+        card.href = "#";
+        card.title = "이벤트 상세 보기";
+        card.innerHTML = '<div class="event-image"><img alt=""></div>' +
+            '<div class="event-info"><span class="event-category"></span><h3 class="event-title"></h3></div>';
+        const image = card.querySelector("img");
+        image.src = event.image;
+        image.alt = event.alt;
+        card.querySelector(".event-category").textContent = event.category;
+        card.querySelector(".event-title").textContent = event.title;
+        eventList.appendChild(card);
+    }
+
+    const noticeList = document.querySelector(".notice-list");
+    for (const notice of data.home.notices) {
+        const item = document.createElement("li");
+        item.innerHTML = '<a class="notice-card" href="#" title="공지사항 상세 보기">' +
+            '<h3 class="notice-title"></h3><time></time></a>';
+        item.querySelector(".notice-title").textContent = notice.title;
+        const date = item.querySelector("time");
+        date.dateTime = notice.date;
+        date.textContent = notice.date.split("-").join(".");
+        noticeList.appendChild(item);
+    }
+}
+
+let siteData = null;
+Promise.all([
+    fetchHomeJson("data/4_CINEON_data.json"),
+    fetchHomeJson("data/4_CINEON_history.json")
+])
+    .then(function ([data, history]) {
+        siteData = data;
+        const catalog = data.movies.map(function (movie) {
+            return makeHomeMovie(movie, history.reviews);
+        });
+        const now = catalog.filter(movie => movie.status !== "soon");
+        const upcoming = [];
+        for (const screening of data.upcoming) {
+            const movie = findById(catalog, screening.movie);
+            if (movie && daysUntilRelease(screening.release) > 0) {
+                upcoming.push({ ...movie, releaseDate: screening.release });
+            }
+        }
         upcoming.sort(function (first, second) {
             return new Date(first.releaseDate) - new Date(second.releaseDate);
         });
+
+        const current = fillRanking(now);
         const upcomingRanking = fillRanking(upcoming);
-=======
-    .then(function (data) {
-        siteData = data;
-        return fetch("data/4_CINEON_history.json");
-    })
-    .then(function (response) {
-        return response.json();
-    })
-    .then(function (history) {
+        renderHomeSections(data);
         setupSearch();
         setupNearby(loadReservations(history.reservations));
-        const movies = { now: [] };
-        const upcoming = [];
-        for (const movie of siteData.movies) {
-            const homeMovie = makeHomeMovie(movie, history.reviews);
-            if (movie.status === "soon") {
-                upcoming.push(homeMovie);
-            } else {
-                movies.now.push(homeMovie);
-            }
-        }
->>>>>>> b56854dcb04faa7add9ce86c8ad391a83f9b010b
 
         function updateRanking() {
             const status = document.querySelector('input[name="movie-status"]:checked').value;
@@ -246,28 +275,18 @@ fetch("data/4_CINEON_data.json")
         }
         updateRanking();
 
-        const reviews = movies.now.filter(function (movie) {
+        const reviews = now.filter(function (movie) {
             return movie.review;
         });
         showReviews(reviews, "", "등록된 관람평이 없습니다.");
-        reviewMore.disabled = reviews.length === 0;
-        reviewMore.addEventListener("click", function () {
-            const expanded = reviewSlider.classList.toggle("reviews-expanded");
-            reviewMore.setAttribute("aria-expanded", expanded);
-            showReviews(reviews, "", "등록된 관람평이 없습니다.");
-        });
     })
-    .catch(function () {
+    .catch(function (error) {
+        console.error("홈 데이터 로드 오류:", error);
+        nearby_list.innerHTML = '<li class="nearby-empty">상영 정보를 불러오지 못했습니다.</li>';
         const message = "영화 목록을 불러오지 못했습니다. 페이지를 다시 열어 주세요.";
         showRanking([], "now", message);
         showReviews([], "", "관람평을 불러오지 못했습니다.");
     });
-
-for (const poster of document.querySelectorAll(".curation-section .movie-poster")) {
-    poster.addEventListener("click", () => {
-        localStorage.setItem("cineon_selectedMovie", poster.getAttribute("data-movie"));
-    });
-}
 
 const movie_input = document.getElementById("movie-search-input");
 const theater_input = document.getElementById("theater-search-input");
@@ -284,12 +303,7 @@ function searchMovie() {
     }
     for (const movie of siteData.movies) {
         if (movie.title.indexOf(word) >= 0) {
-            if (movie.detail) {
-                location.href = movie.detail;
-            } else {
-                localStorage.setItem("cineon_selectedMovie", movie.id);
-                location.href = "4_CINEON_timetable.html";
-            }
+            location.href = movie.detail || "#";
             return;
         }
     }
@@ -371,7 +385,16 @@ function drawNearby(reservations) {
     }
 
     if (list.length === 0) {
-        nearby_list.innerHTML = `<li class="nearby-empty">오늘 남은 상영이 없습니다. <a href="4_CINEON_timetable.html">내일 상영시간표 보기</a></li>`;
+        nearby_list.innerHTML = `
+            <li class="nearby-empty-card">
+                <div class="nearby-empty-copy">
+                    <strong>오늘 남은 상영이 없어요</strong>
+                    <p>선택한 영화관의 내일 상영시간을 확인해 보세요.</p>
+                </div>
+                <a class="nearby-tomorrow" href="4_CINEON_timetable.html?day=tomorrow&amp;theater=${encodeURIComponent(theater.id)}">
+                    내일 상영시간표 보기 <span aria-hidden="true">›</span>
+                </a>
+            </li>`;
         return;
     }
 
@@ -414,7 +437,8 @@ function setupNearby(reservations) {
         options += `<option value="${theater.id}">${theater.region} ${theater.name}</option>`;
     }
     nearby_select.innerHTML = options;
-    nearby_select.value = localStorage.getItem("cineon_homeTheater") || "gangnam";
+    const savedTheater = localStorage.getItem("cineon_homeTheater");
+    nearby_select.value = findById(siteData.theaters, savedTheater) ? savedTheater : siteData.theaters[0].id;
 
     nearby_select.addEventListener("change", () => {
         localStorage.setItem("cineon_homeTheater", nearby_select.value);

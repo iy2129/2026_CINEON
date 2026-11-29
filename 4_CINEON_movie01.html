@@ -7,7 +7,7 @@
         <meta name="author" content="남서영(2513044), 송다원(2315286), 윤인영(2511268)">
         <meta name="team" content="4조">
 
-        <title>극장판 치이카와-인어 섬의 비밀 | CINE:ON</title>
+        <title>영화 상세 | CINE:ON</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,34 +25,7 @@
 
                 <a href="4_CINEON_index.html" class="logo" title="CINE:ON 홈">CINE:ON</a>
 
-                <nav class="main-nav">
-                    <div class="submenu-background"></div>
-                    <ul class="nav-list">
-                        <li><a href="4_CINEON_index.html#movies" title="영화">영화</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#movies" title="전체영화">전체영화</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="예매">예매</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="상영시간표">상영시간표</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="영화관">영화관</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="전체영화관">전체영화관</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_index.html#events" title="이벤트">이벤트</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#events" title="진행중 이벤트">진행중 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="지난 이벤트">지난 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="시사회">시사회</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="제휴/할인">제휴/할인</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </nav>
+                <nav class="main-nav" data-shared-nav aria-label="주 메뉴"></nav>
 
                 <div class="user-menu">
                     <a href="4_CINEON_login.html" title="로그인">로그인</a>
@@ -94,7 +67,7 @@
                     <div class="movie-tab-bar" role="tablist" aria-label="영화 상세" hidden>
                         <div class="movie-section-nav-links">
                             <button type="button" role="tab" id="movie-tab-overview" aria-controls="movie-panel-overview" aria-selected="true">주요정보</button>
-                            <button type="button" role="tab" id="movie-tab-reviews" aria-controls="movie-panel-reviews" aria-selected="false" tabindex="-1">실관람평</button>
+                            <button type="button" role="tab" id="movie-tab-reviews" aria-controls="movie-panel-reviews" aria-selected="false" tabindex="-1">관람평&nbsp;<span class="movie-review-count"></span></button>
                         </div>
                     </div>
                     <div class="movie-overview-panel" id="movie-panel-overview" role="tabpanel" aria-labelledby="movie-tab-overview">
@@ -109,20 +82,7 @@
                         <section class="movie-story-section">
                             <span class="movie-section-anchor" id="movie-overview"></span>
                             <h2 class="section-heading" id="story-title">줄거리</h2>
-                            <p class="movie-description">
-                                어느 날, 광장에서 쉬고 있던 치이카와와 가르마 앞에 얼굴에 전단지를 붙인 토끼가 나타난다.<br>
-                                그곳엔 “특별한 섬으로의 초대”라는 글귀가 적혀 있는데...<br>
-                                <br>
-                                “섬에서 간단한 토벌만 해도 보수 100배!”<br>
-                                “한정 섬라멘과 한정 디저트까지, 달콤한 것도 매콤한 것도 사실상 무료”<br>
-                                <br>
-                                솔깃한 문구에 이끌린 치이카와와 친구들은 섬에서 열리는 행사에 참가하기로 한다.<br>
-                                초대장의 내용이 어딘가 수상하다고 느끼는 해달과,<br>
-                                부푼 마음으로 배에 오르는 치이카와와 친구들.<br>
-                                <br>
-                                모두가 기대를 안은 채 특별한 섬에 도착하는데!<br>
-                                과연 그 섬에는 어떤 비밀이 숨겨져 있을까...?!
-                            </p>
+                            <p class="movie-description"></p>
                         </section>
                         <section class="movie-events-section event-section" aria-labelledby="movie-events-title">
                             <hr class="movie-section-divider">
@@ -142,48 +102,7 @@
                                 <span class="movie-section-anchor" id="movie-clips"></span>
                                 <h2 class="section-heading">무비클립</h2>
 
-                                <div class="trailer-list">
-
-                                    <figure class="trailer-card">
-
-                                        <a href="https://youtu.be/rpq0SLwpMmQ?si=pHWqxB9AV60M5bdt" class="trailer-preview" target="_blank" title="무비클립 재생하기"><img
-                                        src="images/4_movie01_02.jpg"
-                                        alt="극장판 치이카와 티저 예고편 장면"
-                                            ><span class="play-button">▶</span></a>
-
-                                        <figcaption>
-                                        티저 예고편
-                                        </figcaption>
-
-                                    </figure>
-
-                                    <figure class="trailer-card">
-
-                                        <a href="https://youtu.be/-DjykB2XImc?si=kAp3A04GRzE7cdqu" class="trailer-preview" target="_blank" title="무비클립 재생하기"><img
-                                        src="images/4_movie01_03.jpg"
-                                        alt="극장판 치이카와 메인 예고편 장면"
-                                            ><span class="play-button">▶</span></a>
-
-                                        <figcaption>
-                                        메인 예고편
-                                        </figcaption>
-
-                                    </figure>
-
-                                    <figure class="trailer-card">
-
-                                        <a href="https://youtu.be/WH3pagKiHQU?si=xrIzenFyOUzCls3f" class="trailer-preview" target="_blank" title="무비클립 재생하기"><img
-                                        src="images/4_movie01_02.jpg"
-                                        alt="극장판 치이카와 더빙 예고편 장면"
-                                            ><span class="play-button">▶</span></a>
-
-                                        <figcaption>
-                                        더빙 예고편
-                                        </figcaption>
-
-                                    </figure>
-
-                                </div>
+                                <div class="trailer-list"></div>
 
                             </div>
 
@@ -192,40 +111,46 @@
                             <hr class="movie-section-divider">
                             <div class="container">
                                 <span class="movie-section-anchor" id="movie-gallery"></span>
-                                <h2 class="section-heading">포스터/스틸컷 <span class="stillcut-count">(4)</span></h2>
+                                <h2 class="section-heading">포스터/스틸컷 <span class="stillcut-count"></span></h2>
                                 <div class="stillcut-gallery">
-                                    <div class="stillcut-grid">
-                                        <div class="stillcut-column">
-                                            <a class="stillcut-link" href="images/4_poster-chiikawa.jpg" target="_blank" rel="noopener" title="이미지 보기 (새 탭 열림)"><img src="images/4_poster-chiikawa.jpg" alt="치이카와 영화 포스터"></a>
-                                        </div>
-                                        <div class="stillcut-column">
-                                            <a class="stillcut-link" href="images/4_movie01_02.jpg" target="_blank" rel="noopener" title="이미지 보기 (새 탭 열림)"><img src="images/4_movie01_02.jpg" alt="치이카와 스틸컷 1"></a>
-                                            <a class="stillcut-link" href="images/4_movie01_03.jpg" target="_blank" rel="noopener" title="이미지 보기 (새 탭 열림)"><img src="images/4_movie01_03.jpg" alt="치이카와 스틸컷 2"></a>
-                                        </div>
-                                        <div class="stillcut-column">
-                                            <a class="stillcut-link" href="images/4_movie01_04.jpg" target="_blank" rel="noopener" title="이미지 보기 (새 탭 열림)"><img src="images/4_movie01_04.jpg" alt="치이카와 스틸컷 3"></a>
-                                        </div>
-                                    </div>
+                                    <div class="stillcut-grid"></div>
                                 </div>
                             </div>
                         </section>
                     </div>
                     <div class="movie-review-panel" id="movie-panel-reviews" role="tabpanel" aria-labelledby="movie-tab-reviews" tabindex="0" hidden>
-                        <a class="movie-review-write" href="4_CINEON_myreview.html?movie=chiikawa&amp;edit=1" title="관람평 작성하기">관람평 작성</a>
+                        <form class="movie-review-editor" id="movie-review-editor">
+                            <div class="movie-review-editor-options">
+                                <fieldset class="movie-review-stars">
+                                    <legend>평점</legend>
+                                    <div class="movie-review-star-control">
+                                        <span class="movie-review-star-display" aria-hidden="true"></span>
+                                        <div class="movie-review-star-options"></div>
+                                    </div>
+                                </fieldset>
+                                <label class="movie-review-spoiler"><input type="checkbox" name="spoiler"> 스포일러 포함</label>
+                            </div>
+                            <div class="movie-review-editor-entry">
+                                <textarea id="movie-review-comment" name="comment" maxlength="500" rows="3" aria-label="관람평" placeholder="관람평을 작성해주세요"></textarea>
+                                <button type="submit">등록</button>
+                            </div>
+                            <button type="button" class="movie-review-cancel" hidden>수정 취소</button>
+                            <p class="movie-review-save-status" role="status"></p>
+                        </form>
                         <div class="movie-review-summary">
-                            <h2>실관람평 <span class="movie-review-count"></span></h2>
+                            <div class="movie-review-filters" role="group" aria-label="관람평 표시 범위">
+                                <button class="movie-review-filter" type="button" data-scope="all" title="전체 관람평 보기" aria-controls="movie-review-list" aria-pressed="true" disabled>전체</button>
+                                <button class="movie-review-filter" type="button" data-scope="following" title="팔로우 계정의 관람평만 보기" aria-controls="movie-review-list" aria-pressed="false" disabled>팔로잉</button>
+                            </div>
                             <div class="movie-review-controls">
-                                <button class="movie-review-sort" type="button" data-order="latest" title="추천순으로 보기" aria-controls="movie-review-list" disabled>
-                                    <span>최신순</span>
-                                    <span class="movie-review-sort-icon" aria-hidden="true">
-                                        <span class="movie-review-sort-down"></span>
-                                        <span class="movie-review-sort-up"></span>
-                                    </span>
-                                </button>
-                                <div class="movie-review-filters" role="group" aria-label="관람평 표시 범위">
-                                    <button class="movie-review-filter" type="button" data-scope="all" title="전체 관람평 보기" aria-controls="movie-review-list" aria-pressed="true" disabled>전체</button>
-                                    <button class="movie-review-filter" type="button" data-scope="following" title="팔로우 계정의 관람평만 보기" aria-controls="movie-review-list" aria-pressed="false" disabled>팔로잉</button>
-                                </div>
+                                <label class="movie-review-spoiler">
+                                    <input type="checkbox" aria-controls="movie-review-list" checked disabled>
+                                    스포일러 숨기기
+                                </label>
+                                <select class="movie-review-sort" aria-label="관람평 정렬" aria-controls="movie-review-list" disabled>
+                                    <option value="latest">최신순</option>
+                                    <option value="likes">좋아요순</option>
+                                </select>
                             </div>
                         </div>
                         <p class="movie-review-message" role="status">관람평을 불러오는 중입니다.</p>
@@ -233,15 +158,15 @@
                     </div>
                 </div>
                 <aside class="movie-sidebar">
-                    <h1 class="sidebar-title"><img class="movie-grade" src="images/4_icon_all.svg" alt="전체관람가">극장판 치이카와: 인어 섬의 비밀</h1>
-                    <p class="movie-meta"><span>2026.09.30 개봉</span><span>99분</span><span class="meta-grade">전체관람가</span><span>116.2만명</span></p>
+                    <h1 class="sidebar-title"><img class="movie-grade" src="images/4_icon_all.svg" alt="전체관람가"><span class="movie-detail-title"></span></h1>
+                    <p class="movie-meta"><span class="movie-detail-release"></span><span class="movie-detail-runtime"></span><span class="meta-grade">전체관람가</span><span>116.2만명</span></p>
                     <section class="movie-detail-section">
 
                         <div class="container">
 
 
                             <div class="movie-detail-box">
-                                <div class="detail-row"><strong class="detail-label">장르</strong><p class="detail-content">애니메이션 / 일본</p></div>
+                                <div class="detail-row"><strong class="detail-label">장르</strong><p class="detail-content"><span class="movie-detail-genres"></span> / 일본</p></div>
                                 <div class="detail-row"><strong class="detail-label">감독</strong><p class="detail-content"><a href="#" class="person-name" title="감독 정보 보기">오이카와 케이</a></p></div>
                                 <div class="detail-row"><strong class="detail-label">출연</strong><p class="detail-content"><a href="#" class="person-name" title="출연진 정보 보기">아오키 하루카</a>, <a href="#" class="person-name" title="출연진 정보 보기">타나카 마코토</a>, <a href="#" class="person-name" title="출연진 정보 보기">오자와 아리</a></p></div>
                             </div>
@@ -255,13 +180,13 @@
 
                             <div class="movie-stats">
 
-                                <div class="stat-item stat-rating">
-                                    <span class="stat-rating-label">실관람 평점</span>
+                                <div class="stat-item">
+                                    <span class="stat-label">평점</span>
                                     <strong class="stat-value">
                                         <svg class="stat-rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                             <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/>
                                         </svg>
-                                        4.6
+                                        <span class="movie-detail-rating"></span>
                                     </strong>
                                 </div>
 
@@ -295,12 +220,7 @@
             </div>
         </main>
 
-        <footer class="site-footer">
-            <div class="footer">
-                <p>서울특별시 용산구 청파로47길 100 숙명여자대학교 505호 이메일 cineon@partner.cineon.co.kr</p>
-                <p>COPYRIGHT © CINE:ON, Inc. All rights reserved</p>
-            </div>
-        </footer>
+        <footer class="site-footer" data-shared-footer></footer>
 
         <script src="js/4_CINEON_auth.js"></script>
         <script>

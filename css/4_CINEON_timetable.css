@@ -269,9 +269,16 @@
 .t-main strong {
   font-size: 18px;
 }
-.times small {
-  display: block;
+.time-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 20px;
   margin-top: 5px;
+}
+
+.time-details small {
   color: #777;
   font-size: 12px;
 }
@@ -334,7 +341,6 @@
 }
 .badge {
   display: inline-block;
-  margin-top: 6px;
   padding: 2px 8px;
   border-radius: 6px;
   background-color: #fff1e6;
@@ -342,6 +348,8 @@
   font-size: 11px;
   font-style: normal;
   font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
 }
 .badge-off {
   background-color: #eee;
@@ -370,6 +378,13 @@
   color: #333;
   font-size: 15px;
   font-weight: 600;
+}
+.pick-summary span {
+  display: block;
+  margin-top: 3px;
+  color: #555;
+  font-size: 14px;
+  font-weight: 400;
 }
 .q-submit .btn-booking:disabled {
   background-color: #ccc;

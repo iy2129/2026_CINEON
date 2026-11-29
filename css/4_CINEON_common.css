@@ -95,6 +95,7 @@ body {
   width: 520px;
   display: flex;
   align-items: center;
+  justify-content: center;
   height: 100%;
   margin: 0 auto;
   padding: 0;
@@ -248,6 +249,11 @@ body {
   font-weight: 500;
 }
 
+.user-menu > .user-menu-name:hover,
+.user-menu > .user-menu-name:focus-visible {
+  font-weight: 700;
+}
+
 .user-menu-logout {
   padding: 0;
   border: 0;
@@ -340,6 +346,27 @@ body {
   padding: 33px 24px 53px;
 }
 
+.site-footer .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 30px;
+}
+
+.site-footer .footer-links a {
+    color: #333;
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.site-footer .footer-links .footer-policy {
+    font-weight: 700;
+}
+
+.site-footer .footer-links a:hover {
+    text-decoration: underline;
+}
+
 .site-footer p {
   margin: 0;
   text-align: left;
@@ -395,4 +422,116 @@ input:disabled + label {
   border-color: #777;
   background: #ddd;
   color: #111;
+}
+
+.review-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #eeeaea;
+  border-radius: 16px;
+  background: #fff;
+  color: #333;
+}
+
+.review-author {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.review-byline {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.review-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-time {
+  white-space: nowrap;
+  color: #767676;
+  font-size: 13px;
+}
+
+.review-rating {
+  display: inline-flex;
+  border: 1px solid #eeeaea;
+  background: #fff;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 8px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.review-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 3.1em;
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.review-poster {
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.review-film-title {
+  margin: 5px 0 0;
+  color: #666;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.review-film-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.review-stats,
+.review-stats > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-stats {
+  gap: 16px;
+  margin-top: auto;
+  color: #666;
+  font-size: 14px;
+}
+
+.review-avatar-placeholder {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f3f3f4;
 }

@@ -5,9 +5,8 @@
 }
 
 body.mypage-page {
-    --mypage-logo-color: #bb2a1c;
     --mypage-header-height: 73px;
-    --mypage-sidebar-top: calc(var(--mypage-header-height) + 14px);
+    --mypage-top-gap: 64px;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -19,11 +18,12 @@ body.mypage-page {
 }
 
 .mypage-page .logo {
-    color: var(--mypage-logo-color);
+    color: #bb2a1c;
 }
 
 .mypage-layout {
     flex: 1;
+    margin-bottom: 144px;
     grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
 }
 
@@ -35,35 +35,36 @@ body.mypage-page {
 .mypage-content {
     box-sizing: border-box;
     min-width: 0;
-    padding: 95px 24px 32px;
+    padding: var(--mypage-top-gap) 24px 32px;
 }
 
 .mypage-sidebar {
     padding-inline-start: min(
         calc(var(--mypage-logo-edge, 180px) + clamp(32px, 4vw, 72px)),
-        max(24px, 100% - 170px)
+        max(24px, 100% - 235px)
     );
-    padding-inline-end: 20px;
+    padding-inline-end: 14px;
     background-color: #fff;
-    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
 }
 
 .mypage-sidebar-inner {
-    position: sticky;
-    top: var(--mypage-sidebar-top);
-    max-height: calc(100dvh - var(--mypage-sidebar-top) - 14px);
-    overflow-y: auto;
+    max-width: 270px;
+    padding: 16px;
+    border: 1px solid #e3e3e3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+}
+
+@media (min-height: 720px) {
+    .mypage-sidebar-inner {
+        position: sticky;
+        top: calc(var(--mypage-header-height) + var(--mypage-top-gap));
+    }
 }
 
 .mypage-sidebar .section-heading {
     font-size: 24px;
-}
-
-.mypage-account-label {
-    margin: 10px 0 0;
-    color: #333;
-    font-size: 16px;
-    font-weight: 700;
 }
 
 .mypage-menu ul,
@@ -75,29 +76,34 @@ body.mypage-page {
 }
 
 .mypage-menu {
-    margin-top: 16px;
+    margin-top: 8px;
 }
 
 .mypage-menu-group {
-    padding-block: 19px;
+    padding-block: 10px;
     border-bottom: 1px solid #eee;
 }
 
 .mypage-menu-group:last-child {
+    padding-block-end: 0;
     border-bottom: 0;
 }
 
+.mypage-menu-group:last-child li:last-child a {
+    padding-block-end: 0;
+}
+
 .mypage-menu-group h2 {
-    margin: 0 0 10px;
-    font-size: 15px;
+    margin: 0 0 7px;
+    font-size: 17px;
     line-height: 1.4;
 }
 
 .mypage-menu a {
     display: inline-block;
-    padding-block: 6px;
-    color: #626262;
-    font-size: 14px;
+    padding-block: 4px;
+    color: #555;
+    font-size: 15px;
     line-height: 1.5;
     text-decoration: none;
     text-underline-offset: 4px;
@@ -110,13 +116,17 @@ body.mypage-page {
 }
 
 .mypage-menu a:hover,
-.mypage-menu a:focus-visible,
+.mypage-menu a:focus-visible {
+    color: #242424;
+}
+
 .mypage-menu a[aria-current="location"] {
-    color: #400f0b;
+    color: #c62828;
+    font-weight: 800;
 }
 
 .mypage-content {
-    padding-inline: clamp(24px, 5vw, 80px);
+    padding-inline: 26px clamp(64px, 9vw, 180px);
 }
 
 .mypage-content:focus-visible {
@@ -125,7 +135,6 @@ body.mypage-page {
 
 .mypage-content-inner {
     max-width: 840px;
-    margin-inline: auto;
 }
 
 .mypage-profile-view {
@@ -134,7 +143,6 @@ body.mypage-page {
 }
 
 .mypage-content:has(#mypage-calendar:not([hidden])) {
-    padding-block-start: 24px;
     padding-block-end: 12px;
 }
 
@@ -191,7 +199,7 @@ body.mypage-page {
     height: 72px;
     overflow: hidden;
     border-radius: 50%;
-    background: #f4f4f5;
+    background: #f3f3f4;
     color: #a2a2a5;
 }
 
@@ -199,7 +207,7 @@ body.mypage-page {
     box-sizing: border-box;
     width: 100%;
     height: 100%;
-    border: 1px solid #e8e5dc;
+    border: 1px solid #e3e3e3;
     border-radius: inherit;
     object-fit: cover;
 }
@@ -244,8 +252,8 @@ body.mypage-page {
     align-items: center;
     gap: 10px;
     margin: 0;
-    color: #626262;
-    font-size: 15px;
+    color: #555;
+    font-size: 16px;
 }
 
 .mypage-followers strong {
@@ -258,11 +266,12 @@ body.mypage-page {
 
 .mypage-followers > a + a {
     padding-inline-start: 10px;
-    border-inline-start: 1px solid #d4cecc;
+    border-inline-start: 1px solid #ddd;
 }
 
 .mypage-followers a,
-.mypage-follow-view a {
+.mypage-follow-view a,
+.mypage-follow-back {
     text-decoration: none;
 }
 
@@ -271,7 +280,57 @@ body.mypage-page {
 }
 
 .mypage-follow-back {
-    color: #626262;
+    color: #555;
+}
+
+.mypage-calendar-review-header .mypage-follow-back {
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.mypage-followers a:hover,
+.mypage-follow-tabs a:hover {
+    cursor: pointer;
+}
+
+.mypage-public-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0 24px;
+}
+
+.mypage-public-message:empty {
+    display: none;
+}
+
+.mypage-public-tabs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e3e3e3;
+}
+
+.mypage-public-tabs a {
+    padding: 8px 12px;
+    color: #555;
+    text-decoration: none;
+}
+
+.mypage-public-tabs a[aria-current],
+.mypage-public-profile .mypage-followers a[aria-current] {
+    color: #242424;
+    font-weight: 700;
+    box-shadow: inset 0 -2px currentColor;
+}
+
+.mypage-public-profile .mypage-summary {
+    margin-top: 24px;
+}
+
+.mypage-public-profile .mypage-follow-list {
+    margin-top: 12px;
 }
 
 .mypage-follow-tabs {
@@ -283,13 +342,13 @@ body.mypage-page {
 
 .mypage-follow-tabs h2 {
     margin: 0;
-    font-size: 22px;
+    font-size: 24px;
 }
 
 .mypage-follow-tabs a {
     display: inline-block;
     padding: 8px 0;
-    color: #707070;
+    color: #777;
     font-weight: 500;
 }
 
@@ -305,7 +364,7 @@ body.mypage-page {
 
 .mypage-follow-empty {
     padding: 24px 0;
-    color: #626262;
+    color: #555;
 }
 
 .mypage-follow-list {
@@ -319,7 +378,7 @@ body.mypage-page {
     align-items: center;
     gap: 12px;
     padding: 16px 0;
-    border-bottom: 1px solid #e4dedb;
+    border-bottom: 1px solid #e3e3e3;
 }
 
 .mypage-follow-avatar {
@@ -336,7 +395,7 @@ body.mypage-page {
 img.mypage-follow-avatar {
     width: 44px;
     box-sizing: border-box;
-    border: 1px solid #e8e5dc;
+    border: 1px solid #e3e3e3;
     object-fit: cover;
 }
 
@@ -344,9 +403,23 @@ img.mypage-follow-avatar {
     flex: 1;
 }
 
+.mypage-follow-profile-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    cursor: pointer;
+}
+
+.mypage-follow-profile-link:hover strong {
+    text-decoration: underline;
+}
+
 .mypage-follow-account > span {
     display: block;
-    color: #626262;
+    color: #555;
     font-size: 14px;
 }
 
@@ -355,14 +428,14 @@ img.mypage-follow-avatar {
     min-height: 36px;
     border: 0;
     border-radius: 6px;
-    background: #a92330;
+    background: #242424;
     color: white;
     font: inherit;
     cursor: pointer;
 }
 
 .mypage-follow-button.is-following {
-    background: #f0edeb;
+    background: #f3f3f4;
     color: #424242;
 }
 
@@ -372,7 +445,7 @@ img.mypage-follow-avatar {
     margin: 16px 0 0;
     padding: 12px 0;
     border-radius: 9px;
-    background: #f7f5f4;
+    background: #f3f3f4;
     text-align: center;
 }
 
@@ -383,19 +456,19 @@ img.mypage-follow-avatar {
 }
 
 .mypage-profile-stats > div + div {
-    border-inline-start: 1px solid #ece6e4;
+    border-inline-start: 1px solid #e3e3e3;
 }
 
 .mypage-profile-stats dt,
 .mypage-benefits dt {
-    color: #626262;
-    font-size: 15px;
+    color: #555;
+    font-size: 16px;
 }
 
 .mypage-profile-stats dd,
 .mypage-benefits dd {
     margin: 0;
-    color: #400f0b;
+    color: #242424;
     font-size: 21px;
     font-weight: 750;
 }
@@ -422,12 +495,12 @@ img.mypage-follow-avatar {
 .mypage-profile-stats a:hover,
 .mypage-profile-stats a[aria-current],
 .mypage-benefits a:hover {
-    color: #400f0b;
+    color: #242424;
 }
 
 .mypage-profile-stats a:focus-visible::after,
 .mypage-benefits a:focus-visible::after {
-    outline: 2px solid #400f0b;
+    outline: 2px solid #242424;
 }
 
 .mypage-benefits {
@@ -445,7 +518,7 @@ img.mypage-follow-avatar {
 }
 
 .mypage-benefits > div + div {
-    border-top: 1px solid #ece6e4;
+    border-top: 1px solid #e3e3e3;
 }
 
 .mypage-profile-actions {
@@ -456,17 +529,17 @@ img.mypage-follow-avatar {
 
 .mypage-profile-actions > * {
     padding: 4px 9px;
-    border: 1px solid #e1dddc;
+    border: 1px solid #e3e3e3;
     border-radius: 8px;
     background: #fff;
     color: #333;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     text-align: center;
 }
 
 .mypage-profile-actions > :hover {
-    background: #f6f5f5;
+    background: #f3f3f4;
 }
 
 .mypage-edit-profile {
@@ -479,8 +552,8 @@ img.mypage-follow-avatar {
 
 .mypage-share-status {
     margin: 6px 0 0;
-    color: #626262;
-    font-size: 13px;
+    color: #555;
+    font-size: 14px;
 }
 
 .mypage-share-status:empty {
@@ -526,7 +599,7 @@ img.mypage-follow-avatar {
 
 .mypage-tabs button:hover,
 .mypage-tabs button[aria-selected="true"] {
-    color: #400f0b;
+    color: #242424;
 }
 
 .mypage-tabs button[aria-selected="true"] {
@@ -591,7 +664,7 @@ img.mypage-follow-avatar {
 .mypage-panel > h2,
 .mypage-calendar-header h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 24px;
 }
 
 .mypage-panel .mypage-genres {
@@ -610,8 +683,8 @@ img.mypage-follow-avatar {
 
 .mypage-genres strong {
     padding: 0 2px 4px;
-    color: #626262;
-    font-size: clamp(11px, 1.2vw, 13px);
+    color: #555;
+    font-size: 14px;
     font-weight: 500;
     overflow-wrap: anywhere;
 }
@@ -631,6 +704,12 @@ img.mypage-follow-avatar {
     inset-block: 0;
     inset-inline-start: 50%;
     border-inline-start: 1px dotted #ddd;
+}
+
+.mypage-genre-count {
+    margin-top: 5px;
+    color: #555;
+    font-size: 12px;
 }
 
 .mypage-genre-bar {
@@ -720,11 +799,20 @@ img.mypage-follow-avatar {
 }
 
 .mypage-service-view p {
-    color: #626262;
+    color: #555;
 }
 
 .mypage-history {
-    margin-top: 30px;
+    margin-top: 40px;
+}
+
+.mypage-follow-list li:hover {
+    cursor: pointer;
+}
+
+.mypage-follow-list li:hover > .mypage-follow-account strong,
+.mypage-follow-list li:hover > strong {
+    text-decoration: underline;
 }
 
 .mypage-history-heading {
@@ -735,20 +823,20 @@ img.mypage-follow-avatar {
 }
 
 .mypage-history-summary {
-    color: #626262;
-    font-size: 15px;
+    color: #555;
+    font-size: 16px;
     font-weight: 500;
 }
 
 .mypage-history-filter.is-filtered {
-    color: var(--cineon-booking-color);
+    color: #242424;
     font-weight: 700;
 }
 
 .mypage-history-count {
     margin-inline-start: 2px;
-    color: #626262;
-    font-size: 15px;
+    color: #555;
+    font-size: 16px;
     font-weight: 500;
 }
 
@@ -800,7 +888,7 @@ img.mypage-follow-avatar {
     aspect-ratio: 2 / 3;
     object-fit: cover;
     border-radius: 8px;
-    background: #f4f4f5;
+    background: #f3f3f4;
     box-shadow: 2px 4px 8px rgba(6, 6, 6, 0.1);
     transition: filter 160ms ease;
 }
@@ -886,11 +974,35 @@ img.mypage-follow-avatar {
 }
 
 .mypage-panel a:hover {
-    color: #400f0b;
+    color: #242424;
 }
 
 .mypage-activity-section {
     margin-top: 30px;
+}
+
+.mypage-activity-ratings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 16px;
+}
+
+.mypage-panel .mypage-activity-ratings:not(:empty) {
+    margin-top: 16px;
+}
+
+.mypage-activity-ratings .review-card {
+    height: 100%;
+}
+
+.mypage-activity-ratings .review-author {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.mypage-activity-ratings .review-film-title {
+    margin: 0 0 6px;
+    color: #242424;
+    font-size: 16px;
 }
 
 .mypage-activity-section + .mypage-activity-section {
@@ -907,12 +1019,12 @@ img.mypage-follow-avatar {
 .mypage-activity-heading h2 {
     margin: 0;
     scroll-margin-top: calc(var(--mypage-header-height) + 68px);
-    font-size: 20px;
+    font-size: 24px;
 }
 
 .mypage-activity-all,
 .mypage-activity-empty {
-    color: #626262;
+    color: #555;
     font-size: 14px;
 }
 
@@ -924,13 +1036,17 @@ img.mypage-follow-avatar {
     margin: 12px 0 0;
 }
 
+.mypage-wishes-empty:not([hidden]) {
+    padding-bottom: 72px;
+}
+
 .mypage-activity-score {
     display: flex;
     align-items: center;
     gap: 2px;
     margin-top: 4px;
-    color: #524542;
-    font-size: 13px;
+    color: #555;
+    font-size: 14px;
 }
 
 .mypage-activity-score::before {
@@ -957,7 +1073,7 @@ img.mypage-follow-avatar {
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: #6f6967;
+    color: #555;
     cursor: pointer;
 }
 
@@ -974,7 +1090,7 @@ img.mypage-follow-avatar {
 }
 
 .mypage-calendar-header button:hover {
-    background: #f6f5f5;
+    background: #f3f3f4;
 }
 
 .mypage-calendar-weekdays,
@@ -987,7 +1103,7 @@ img.mypage-follow-avatar {
 
 .mypage-calendar-weekdays {
     padding-block: 4px 10px;
-    color: #757575;
+    color: #777;
     font-size: 14px;
 }
 
@@ -1003,7 +1119,7 @@ img.mypage-follow-avatar {
 }
 
 .mypage-calendar-day-number {
-    color: #757575;
+    color: #777;
     font-size: 18px;
     font-weight: 650;
 }
@@ -1034,7 +1150,7 @@ img.mypage-follow-avatar {
     height: 100%;
     border: 1px solid #fff;
     border-radius: 5px;
-    background: #f4f4f5;
+    background: #f3f3f4;
     object-fit: cover;
     box-shadow: 0 2px 4px rgb(0 0 0 / 14%);
 }
@@ -1071,10 +1187,6 @@ img.mypage-follow-avatar {
 }
 
 .mypage-calendar-review-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
     margin-bottom: 24px;
 }
 
@@ -1083,33 +1195,29 @@ img.mypage-follow-avatar {
     font-size: 24px;
 }
 
-.mypage-calendar-review-header a,
 .mypage-calendar-month-empty {
-    color: #626262;
+    color: #555;
     font-size: 14px;
 }
 
-.mypage-calendar-review-header a {
-    text-decoration: none;
-}
-
-.mypage-calendar-review-header a:hover {
-    text-decoration: underline;
+.mypage-calendar-day {
+    box-sizing: border-box;
+    max-width: 680px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
 }
 
 .mypage-calendar-day + .mypage-calendar-day {
-    margin-top: 32px;
+    margin-top: 16px;
 }
 
 .mypage-calendar-day h3 {
-    margin: 0;
-    font-size: 20px;
-}
-
-.mypage-calendar-day-count {
-    margin: 4px 0 16px;
-    color: #626262;
-    font-size: 15px;
+    margin: 0 0 12px;
+    color: #555;
+    font-size: 17px;
+    font-weight: 600;
 }
 
 .mypage-calendar-reviews li + li {
@@ -1140,14 +1248,14 @@ img.mypage-follow-avatar {
 .mypage-calendar-review-meta {
     display: block;
     margin-top: 3px;
-    color: #626262;
-    font-size: 13px;
+    color: #555;
+    font-size: 14px;
 }
 
 .mypage-calendar-review-comment,
 .mypage-calendar-review-empty {
     margin: 8px 0 0;
-    color: #626262;
+    color: #555;
     font-size: 14px;
 }
 
@@ -1159,6 +1267,7 @@ img.mypage-follow-avatar {
     padding: 10px 12px;
     border: 1px solid #e8e8e8;
     border-radius: 6px;
+    background: #fff;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -1189,19 +1298,19 @@ img.mypage-follow-avatar {
 
 .mypage-ratings-header h2 {
     margin: 0;
-    scroll-margin-top: calc(var(--mypage-header-height) + 24px);
+    scroll-margin-top: calc(var(--mypage-header-height) + var(--mypage-top-gap));
     font-size: 22px;
 }
 
 .mypage-ratings-header a {
-    color: #626262;
+    color: #555;
 }
 
 .mypage-ratings-empty {
     padding: 28px 16px;
     border-radius: 12px;
-    background: #f7f5f4;
-    color: #626262;
+    background: #f3f3f4;
+    color: #555;
     text-align: center;
 }
 
@@ -1218,7 +1327,7 @@ img.mypage-follow-avatar {
     grid-template-columns: 74px minmax(0, 1fr);
     gap: 18px;
     padding: 16px;
-    border: 1px solid #e8e5e4;
+    border: 1px solid #e3e3e3;
     border-radius: 12px;
     color: #242424;
     text-decoration: none;
@@ -1226,7 +1335,7 @@ img.mypage-follow-avatar {
 
 .mypage-ratings-list a:hover,
 .mypage-ratings-list a:focus-visible {
-    background: #faf8f7;
+    background: #f7f7f8;
 }
 
 .mypage-ratings-list img {
@@ -1246,7 +1355,7 @@ img.mypage-follow-avatar {
     align-items: center;
     gap: 6px;
     margin: 5px 0 8px;
-    color: #524542;
+    color: #555;
     font-size: 14px;
 }
 
@@ -1255,7 +1364,7 @@ img.mypage-follow-avatar {
     display: inline-block;
     width: calc(5 * var(--rating-star-size));
     height: var(--rating-star-size);
-    background: linear-gradient(to right, var(--cineon-rating-color) var(--rating-preview-fill, var(--rating-fill, 0%)), #dedad8 0);
+    background: linear-gradient(to right, var(--cineon-rating-color) var(--rating-preview-fill, var(--rating-fill, 0%)), #ddd 0);
     mask: url("../images/4_icon_star.svg") left center / var(--rating-star-size) 100% repeat-x;
 }
 
@@ -1264,220 +1373,6 @@ img.mypage-follow-avatar {
     color: #555;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-}
-
-.my-review-page {
-    background: #faf9f8;
-    color: #242424;
-}
-
-.my-review-page .logo {
-    color: #bb2a1c;
-}
-
-.my-review-container {
-    box-sizing: border-box;
-    max-width: 1080px;
-    margin-inline: auto;
-    padding-inline: 32px;
-}
-
-.my-review-message {
-    margin-block: 48px;
-}
-
-.my-review-hero {
-    position: relative;
-    display: grid;
-    align-items: end;
-    min-height: 370px;
-    overflow: hidden;
-    background: #231716;
-    color: #fff;
-}
-
-.my-review-backdrop,
-.my-review-hero::after {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-}
-
-.my-review-backdrop {
-    width: 75%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 34%;
-}
-
-.my-review-hero::after {
-    content: "";
-    width: 100%;
-    background: linear-gradient(90deg, #231716 15%, rgb(35 23 22 / 52%) 63%, transparent),
-        linear-gradient(0deg, rgb(35 23 22 / 72%), transparent 70%);
-}
-
-.my-review-hero-content {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    padding-block: 40px;
-}
-
-.my-review-back {
-    display: inline-block;
-    color: inherit;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-.my-review-hero h1 {
-    max-width: 650px;
-    margin: 14px 0 6px;
-    font-size: 38px;
-    line-height: 1.2;
-}
-
-.my-review-meta,
-.my-review-date {
-    margin: 0;
-    font-size: 14px;
-}
-
-.my-review-overview {
-    display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    align-items: start;
-    gap: 28px;
-    margin-top: 32px;
-}
-
-.my-review-poster {
-    display: block;
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    object-fit: cover;
-    border-radius: 10px;
-    box-shadow: 2px 4px 8px rgb(6 6 6 / 10%);
-}
-
-.my-review-panel,
-.my-review-story {
-    padding: 24px;
-    border: 1px solid #e8e5e4;
-    border-radius: 12px;
-    background: #fff;
-}
-
-.my-review-panel h2,
-.my-review-story h2 {
-    margin: 0 0 8px;
-    font-size: 22px;
-}
-
-.my-review-date,
-.my-review-save-status {
-    color: #666;
-}
-
-.my-review-stars {
-    margin: 12px 0 0;
-    padding: 0;
-    border: 0;
-}
-
-.my-review-rating-control {
-    position: relative;
-    display: inline-grid;
-    border-radius: 6px;
-}
-
-.my-review-rating-control .rating-stars {
-    --rating-star-size: 42px;
-}
-
-.my-review-star-options {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-}
-
-.my-review-star-options input {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.my-review-rating-control:has(input:focus-visible) {
-    outline: 2px solid #400f0b;
-    outline-offset: 3px;
-}
-
-.my-review-comment,
-.my-review-story p {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    line-height: 1.7;
-}
-
-.my-review-editor summary {
-    display: inline-block;
-    padding: 8px 14px;
-    border: 1px solid #e1dddc;
-    border-radius: 8px;
-    color: #400f0b;
-    cursor: pointer;
-}
-
-.my-review-editor summary:hover {
-    background: #f6f5f5;
-}
-
-.my-review-editor form {
-    display: grid;
-    gap: 8px;
-    margin-top: 16px;
-}
-
-.my-review-editor textarea {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #d8d2d0;
-    border-radius: 8px;
-    font: inherit;
-    resize: vertical;
-}
-
-.my-review-editor button {
-    justify-self: start;
-    padding: 7px 20px;
-    border: 0;
-    border-radius: 8px;
-    background: #400f0b;
-    color: #fff;
-    font: inherit;
-    cursor: pointer;
-}
-
-.my-review-save-status {
-    margin-bottom: 0;
-    font-size: 14px;
-}
-
-.my-review-save-status:empty {
-    margin: 0;
-}
-
-.my-review-story {
-    margin-block: 32px 56px;
-}
-
-.my-review-detail {
-    color: #400f0b;
 }
 
 @media (prefers-reduced-motion: reduce) {

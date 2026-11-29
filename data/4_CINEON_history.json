@@ -125,12 +125,12 @@
       "id": "CN3211",
       "user": "hamada",
       "schedule": "tazza-seomyeon-3",
-      "date": "2026-11-07",
+      "date": "2026-11-27",
       "seats": ["F8"],
       "people": { "adult": 1, "teen": 0, "elder": 0, "senior": 0 },
       "price": 14000,
       "paid": 14000,
-      "booked": "2026-11-07",
+      "booked": "2026-11-25",
       "canceled": false
     },
     {
@@ -199,12 +199,12 @@
       "id": "CN4688",
       "user": "hamada",
       "schedule": "lookback-sinchon-2",
-      "date": "2026-11-27",
+      "date": "2026-11-07",
       "seats": ["D5"],
       "people": { "adult": 1, "teen": 0, "elder": 0, "senior": 0 },
       "price": 14000,
       "paid": 14000,
-      "booked": "2026-11-25",
+      "booked": "2026-11-07",
       "canceled": false
     },
     {
@@ -413,6 +413,7 @@
   "reviews": [
     {
       "id": "theater-walk",
+      "spoiler": false,
       "movie": "chiikawa",
       "author": "극장산책",
       "avatar": "images/4_movie01_02.jpg",
@@ -424,6 +425,7 @@
     },
     {
       "id": "cineon-chiikawa",
+      "spoiler": false,
       "movie": "chiikawa",
       "authorId": "mole",
       "rating": 4.5,
@@ -433,6 +435,7 @@
     },
     {
       "id": "capybara-chiikawa",
+      "spoiler": false,
       "movie": "chiikawa",
       "authorId": "capybara",
       "rating": 4,
@@ -442,6 +445,7 @@
     },
     {
       "id": "weekend-cinema",
+      "spoiler": true,
       "movie": "chiikawa",
       "author": "주말극장",
       "avatar": "images/4_movie01_03.jpg",
@@ -452,6 +456,7 @@
     },
     {
       "id": "small-popcorn",
+      "spoiler": false,
       "movie": "chiikawa",
       "author": "작은팝콘",
       "avatar": "images/4_movie01_04.jpg",
@@ -462,6 +467,7 @@
     },
     {
       "id": "film-note",
+      "spoiler": false,
       "movie": "tazza",
       "author": "필름노트",
       "avatar": "images/4_movie01_03.jpg",
@@ -473,6 +479,7 @@
     },
     {
       "id": "cineon-tazza",
+      "spoiler": false,
       "movie": "tazza",
       "authorId": "otter",
       "rating": 4,
@@ -482,6 +489,7 @@
     },
     {
       "id": "last-show",
+      "spoiler": false,
       "movie": "tazza",
       "author": "막차극장",
       "avatar": "images/4_movie02_02.jpg",
@@ -492,6 +500,7 @@
     },
     {
       "id": "ending-credits",
+      "spoiler": true,
       "movie": "tazza",
       "author": "엔딩크레딧",
       "avatar": "images/4_movie02_03.jpg",
@@ -502,6 +511,7 @@
     },
     {
       "id": "odyssey-review-1",
+      "spoiler": true,
       "movie": "odyssey",
       "author": "밤의스크린",
       "avatar": "images/4_movie01_04.jpg",
@@ -513,6 +523,7 @@
     },
     {
       "id": "whale-review-1",
+      "spoiler": false,
       "movie": "whale",
       "author": "잠수하는고래",
       "avatar": "images/4_movie02_02.jpg",
@@ -524,6 +535,7 @@
     },
     {
       "id": "guardians-review-1",
+      "spoiler": false,
       "movie": "guardians",
       "author": "도트수집가",
       "avatar": "images/4_movie02_03.jpg",
@@ -535,6 +547,7 @@
     },
     {
       "id": "lookback-review-1",
+      "spoiler": false,
       "movie": "lookback",
       "author": "연필자국",
       "avatar": "images/4_movie02_04.jpg",

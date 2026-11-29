@@ -114,15 +114,26 @@ function isStarted(date, start) {
 }
 
 function loadPicked() {
-    const saved = JSON.parse(localStorage.getItem("cineon_booking"));
-    if (saved && findDate(saved.date) && findById(schedules, saved.schedule)) {
-        picked.date = saved.date;
-        picked.theater = saved.theater;
-        picked.region = findById(theaters, saved.theater).region;
-        picked.movie = saved.movie;
-        picked.schedule = saved.schedule;
+    picked.date = dates[0].value;
+    if (takeBookingReturn("timetable")) {
+        const saved = JSON.parse(sessionStorage.getItem("cineon_booking"));
+        const theater = saved && findById(theaters, saved.theater);
+        if (theater && findDate(saved.date) && findById(schedules, saved.schedule)) {
+            picked = { date: saved.date, region: theater.region, theater: saved.theater, movie: saved.movie, schedule: saved.schedule };
+            return;
+        }
+    } else if (isBookingHistoryNavigation() && history.state?.cineonTimetable) {
+        const previous = history.state.cineonTimetable;
+        picked = { ...previous };
+        if (!findDate(picked.date)) {
+            picked.date = dates[0].value;
+            picked.schedule = "";
+        }
+        return;
     }
 
+    sessionStorage.removeItem("cineon_booking_next");
+    sessionStorage.removeItem("cineon_booking");
     const selected_movie = localStorage.getItem("cineon_selectedMovie");
     if (selected_movie && findById(movies, selected_movie)) {
         if (picked.movie !== selected_movie) {
@@ -140,6 +151,17 @@ function loadPicked() {
         picked.region = findById(theaters, selected_theater).region;
         picked.schedule = "";
         localStorage.removeItem("cineon_selectedTheater");
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedTheater = findById(theaters, params.get("theater"));
+    if (params.get("day") === "tomorrow" && requestedTheater) {
+        picked.date = dates[1].value;
+        picked.region = requestedTheater.region;
+        picked.theater = requestedTheater.id;
+        picked.schedule = "";
+        const firstPlayingMovie = movies.find(movie => getSchedules(movie.id).length > 0);
+        picked.movie = firstPlayingMovie ? firstPlayingMovie.id : "";
     }
 }
 
@@ -392,8 +414,10 @@ function makeTimeItem(schedule, start, movie) {
         <input type="radio" id="s-${schedule.id}" name="schedule" value="${schedule.id}" ${checked} ${disabled}>
         <label for="s-${schedule.id}">
             <span class="t-main">${icon}<strong>${schedule.start}</strong> ~ ${end}</span>
-            <small>${schedule.screen} · 2D · 잔여 ${left}/${schedule.seats}석</small>
-            ${badge}
+            <span class="time-details">
+                <small>${schedule.screen} · 2D · 잔여 ${left}/${schedule.seats}석</small>
+                ${badge}
+            </span>
         </label>
     </li>`;
 }
@@ -416,9 +440,10 @@ function getMissing() {
 }
 
 function drawSummary() {
+    history.replaceState({ ...history.state, cineonTimetable: picked }, "");
     const missing = getMissing();
     if (missing.length > 0) {
-        pick_summary.innerText = "선택하지 않은 항목: " + missing.join(", ");
+        pick_summary.innerText = "";
         next_btn.disabled = true;
         return;
     }
@@ -427,7 +452,11 @@ function drawSummary() {
     const theater = findById(theaters, picked.theater);
     const schedule = findById(schedules, picked.schedule);
     const date = findDate(picked.date);
-    pick_summary.innerText = `${movie.title} · ${theater.name} ${schedule.screen} · ${date.month}.${date.date}(${date.week}) ${schedule.start}`;
+    const title = document.createElement("strong");
+    const details = document.createElement("span");
+    title.textContent = movie.title;
+    details.textContent = `${theater.name} ${schedule.screen} / ${date.month}.${date.date}(${date.week}) ${schedule.start}`;
+    pick_summary.replaceChildren(title, details);
     next_btn.disabled = false;
 }
 
@@ -450,12 +479,8 @@ timetable_form.addEventListener("submit", (event) => {
         movie: picked.movie,
         schedule: picked.schedule
     };
-    const saved = JSON.parse(localStorage.getItem("cineon_booking"));
-    if (saved && saved.schedule === picked.schedule && saved.date === picked.date) {
-        booking.people = saved.people;
-        booking.seats = saved.seats;
-    }
-    localStorage.setItem("cineon_booking", JSON.stringify(booking));
+    sessionStorage.setItem("cineon_booking", JSON.stringify(booking));
+    sessionStorage.setItem("cineon_booking_next", "true");
     if (!getUser()) {
         event.preventDefault();
         requireLogin("4_CINEON_booking.html");

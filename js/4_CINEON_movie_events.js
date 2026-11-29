@@ -31,6 +31,10 @@ function setupMovieTabs() {
 
     function syncSectionLink() {
         const hash = window.location.hash;
+        if (hash === "#movie-panel-reviews") {
+            selectTab(tabs[1]);
+            return;
+        }
         const currentSection = hash || "#movie-overview";
         for (const link of sectionLinks) {
             if (link.getAttribute("href") === currentSection) {
@@ -84,6 +88,9 @@ function setupMovieTabs() {
 
     tabBar.hidden = false;
     syncSectionLink();
+    if (window.location.hash === "#movie-panel-reviews") {
+        requestAnimationFrame(() => tabsStart.scrollIntoView({ behavior: "instant" }));
+    }
     window.addEventListener("hashchange", syncSectionLink);
 }
 
@@ -122,7 +129,9 @@ function createEventCard(movieEvent) {
         </a>
     `;
 
-    entry.querySelector("img").src = movieEvent.image;
+    const image = entry.querySelector("img");
+    image.src = movieEvent.image;
+    image.alt = movieEvent.title + " 이벤트 이미지";
     entry.querySelector(".event-category").textContent = movieEvent.category;
     entry.querySelector(".event-title").textContent = movieEvent.title;
     entry.querySelector(".event-period").textContent =
@@ -161,8 +170,10 @@ function fetchMovieJson(path) {
     });
 }
 
+const movieCatalog = fetchMovieJson("data/4_CINEON_data.json");
+
 eventMessage.textContent = "이벤트를 불러오는 중입니다.";
-fetchMovieJson("data/4_CINEON_data.json")
+movieCatalog
     .then(function (data) {
         if (!data.events || !Array.isArray(data.events[movieId])) {
             throw new Error("영화별 이벤트 목록이 없습니다.");
@@ -325,7 +336,80 @@ function setupMovieMediaViewer() {
     });
 }
 
-setupMovieMediaViewer();
+function renderMovieDetails(movie) {
+    movieMain.querySelector(".movie-detail-title").textContent = movie.title;
+    movieMain.querySelector(".movie-detail-release").textContent = movie.release.replaceAll("-", ".") + " 개봉";
+    movieMain.querySelector(".movie-detail-runtime").textContent = movie.runtime + "분";
+    movieMain.querySelector(".movie-detail-rating").textContent = movie.rating.toFixed(1);
+    movieMain.querySelector(".movie-detail-genres").textContent = movie.genres.join(" / ");
+    document.title = movie.title + " | CINE:ON";
+
+    const story = movieMain.querySelector(".movie-description");
+    movie.storyLines.forEach(function (line, index) {
+        if (index > 0) {
+            story.appendChild(document.createElement("br"));
+        }
+        if (line.emphasis) {
+            const emphasis = document.createElement("strong");
+            emphasis.textContent = line.text;
+            story.appendChild(emphasis);
+        } else {
+            story.appendChild(document.createTextNode(line.text));
+        }
+    });
+
+    const trailers = movieMain.querySelector(".trailer-list");
+    for (const clip of movie.clips) {
+        const card = document.createElement("figure");
+        card.className = "trailer-card";
+        card.innerHTML = '<a class="trailer-preview" target="_blank" rel="noopener" title="무비클립 재생하기">' +
+            '<img alt=""><span class="play-button">▶</span></a><figcaption></figcaption>';
+        card.querySelector("a").href = clip.url;
+        const image = card.querySelector("img");
+        image.src = clip.image;
+        image.alt = clip.alt;
+        card.querySelector("figcaption").textContent = clip.title;
+        trailers.appendChild(card);
+    }
+    const trailerCount = movieMain.querySelector(".trailer-count");
+    if (trailerCount) {
+        trailerCount.textContent = "(" + movie.clips.length + ")";
+    }
+
+    const gallery = movieMain.querySelector(".stillcut-grid");
+    let stillcutCount = 0;
+    for (const stillcuts of movie.stillcuts) {
+        const column = document.createElement("div");
+        column.className = "stillcut-column";
+        for (const stillcut of stillcuts) {
+            const link = document.createElement("a");
+            link.className = "stillcut-link";
+            link.href = stillcut.image;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.title = "이미지 보기 (새 탭 열림)";
+            const image = document.createElement("img");
+            image.src = stillcut.image;
+            image.alt = stillcut.alt;
+            link.appendChild(image);
+            column.appendChild(link);
+            stillcutCount++;
+        }
+        gallery.appendChild(column);
+    }
+    movieMain.querySelector(".stillcut-count").textContent = "(" + stillcutCount + ")";
+}
+
+movieCatalog.then(function (data) {
+    const movie = findById(data.movies, movieId);
+    if (!movie) {
+        throw new Error("영화 정보를 찾을 수 없습니다.");
+    }
+    renderMovieDetails(movie);
+    setupMovieMediaViewer();
+}).catch(function (error) {
+    console.error("영화 상세 정보를 불러오지 못했습니다.", error);
+});
 
 function setupMovieSeries() {
     const section = movieMain.querySelector(".movie-series-section");
@@ -335,7 +419,7 @@ function setupMovieSeries() {
 
     const list = section.querySelector(".movie-series-list");
     const template = section.querySelector(".movie-series-template");
-    fetchMovieJson("data/4_CINEON_data.json")
+    movieCatalog
         .then(function (data) {
             const movies = data.series;
             if (!Array.isArray(movies) || movies.length === 0) {
@@ -347,7 +431,12 @@ function setupMovieSeries() {
             });
             for (const movie of movies) {
                 const card = template.content.cloneNode(true);
-                card.querySelector("img").src = movie.poster;
+                const poster = card.querySelector(".movie-series-poster");
+                poster.href = movie.detail || "#";
+                poster.setAttribute("aria-label", movie.title);
+                const image = card.querySelector("img");
+                image.src = movie.poster;
+                image.alt = movie.title + " 포스터";
                 card.querySelector(".movie-series-title").textContent = movie.title;
                 const release = card.querySelector("time");
                 release.dateTime = movie.releaseDate;
@@ -369,7 +458,7 @@ function createMovieReviewCard(review, liked) {
     card.innerHTML = `
         <div class="movie-review-author">
             <img class="movie-review-avatar" alt="" width="36" height="36">
-            <div class="movie-review-byline"><strong></strong><span></span></div>
+            <div class="movie-review-byline"><strong></strong><span class="movie-review-own-badge" hidden>내 관람평</span><time></time></div>
             <div class="movie-review-reactions">
                 <button class="movie-review-like" type="button">
                     <span class="movie-review-like-icon" aria-hidden="true"></span>
@@ -389,15 +478,29 @@ function createMovieReviewCard(review, liked) {
 
     const authorProfile = followProfiles.find(profile => profile.id === review.authorId);
     card.querySelector(".movie-review-avatar").src = authorProfile?.avatar || review.avatar;
-    card.querySelector(".movie-review-byline strong").textContent = authorProfile?.name || review.author;
-    let dateLabel = "";
-    if (review.daysAgo !== null) {
-        dateLabel = review.daysAgo === 0 ? "오늘" : review.daysAgo + "일 전";
+    const author = card.querySelector(".movie-review-byline strong");
+    author.textContent = authorProfile?.name || review.author;
+    if (authorProfile?.id === "capybara") {
+        const profileLink = document.createElement("a");
+        profileLink.href = "4_CINEON_mypage.html#profile-capybara";
+        profileLink.textContent = author.textContent;
+        author.replaceChildren(profileLink);
     }
-    card.querySelector(".movie-review-byline span").textContent = [
-        review.isOwn ? "내 관람평" : "",
-        dateLabel
-    ].filter(Boolean).join(" · ");
+    const date = card.querySelector("time");
+    if (review.isOwn) {
+        card.classList.add("movie-review-card-own");
+        card.querySelector(".movie-review-own-badge").hidden = false;
+        date.dateTime = review.date.toISOString();
+        date.textContent = review.date.toLocaleDateString("ko-KR");
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "movie-review-edit";
+        edit.textContent = "수정";
+        card.querySelector(".movie-review-reactions").appendChild(edit);
+    } else if (review.daysAgo !== null) {
+        date.dateTime = review.date;
+        date.textContent = review.daysAgo === 0 ? "오늘" : review.daysAgo + "일 전";
+    }
     const score = card.querySelector(".movie-review-score");
     score.querySelector("span").textContent = review.rating.toFixed(1);
     score.title = "5점 만점";
@@ -425,10 +528,13 @@ function getOwnMovieReview() {
             return null;
         }
         const updatedAt = Date.parse(review.updatedAt);
+        const createdAt = Date.parse(review.createdAt || review.updatedAt);
         return {
             id: "own:" + username,
             author: account.name,
             isOwn: true,
+            date: new Date(Number.isFinite(createdAt) ? createdAt : sampleReviewDate),
+            spoiler: review.spoiler === true,
             rating: rating,
             text: review.comment?.trim() || "별점만 남겼어요.",
             daysAgo: Number.isFinite(updatedAt) ? Math.floor(Math.max(0, Date.now() - updatedAt) / 86400000) : null,
@@ -443,17 +549,85 @@ function getOwnMovieReview() {
 
 function setupMovieReviews() {
     const panel = movieMain.querySelector(".movie-review-panel");
-    const count = panel.querySelector(".movie-review-count");
+    const count = movieMain.querySelector(".movie-review-count");
     const message = panel.querySelector(".movie-review-message");
     const list = panel.querySelector(".movie-review-list");
-    const sortButton = panel.querySelector(".movie-review-sort");
-    const sortLabel = sortButton.firstElementChild;
+    const sortSelect = panel.querySelector(".movie-review-sort");
+    const hideSpoilers = panel.querySelector(".movie-review-controls input[type=checkbox]");
+    const editor = panel.querySelector(".movie-review-editor");
+    const submit = editor.querySelector("button[type=submit]");
+    const cancel = editor.querySelector(".movie-review-cancel");
+    const starOptions = editor.querySelector(".movie-review-star-options");
+    const starDisplay = editor.querySelector(".movie-review-star-display");
+    const saveStatus = editor.querySelector(".movie-review-save-status");
     const filterButtons = panel.querySelectorAll(".movie-review-filter");
     const reviewLikesKey = "cineon:review-likes:" + movieId;
     let reviews = [];
-    let sortByLikes = false;
     let followingOnly = false;
+    let editingUser = null;
     let likedReviewIds = readReviewLikes();
+
+    for (let step = 1; step <= 10; step++) {
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "rating";
+        radio.value = step / 2;
+        radio.setAttribute("aria-label", radio.value + "점");
+        starOptions.appendChild(radio);
+    }
+
+    function updateStars() {
+        starDisplay.style.setProperty("--rating-fill", Number(editor.elements.rating.value) * 20 + "%");
+    }
+
+    function loadEditor(review = null) {
+        editor.reset();
+        editingUser = review ? getUser() : null;
+        editor.elements.rating.value = review?.rating || "";
+        editor.elements.comment.value = review?.comment || "";
+        editor.elements.spoiler.checked = review?.spoiler === true;
+        submit.textContent = review ? "수정 저장" : "등록";
+        cancel.hidden = !review;
+        saveStatus.textContent = "";
+        updateStars();
+    }
+
+    starOptions.addEventListener("change", updateStars);
+    cancel.addEventListener("click", () => loadEditor());
+
+    editor.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!requireLogin(movieReviewHref(movieId))) {
+            return;
+        }
+        try {
+            const username = getUser();
+            const previous = readPersonalReview(username, movieId);
+            if (previous && editingUser !== username) {
+                alert("이미 작성한 관람평이 있어요. 내 관람평의 수정 버튼을 눌러주세요.");
+                return;
+            }
+            const rating = Number(editor.elements.rating.value);
+            if (!Number.isInteger(rating * 2) || rating < 0.5 || rating > 5) {
+                alert("별점을 먼저 선택해 주세요.");
+                starOptions.querySelector("input").focus();
+                return;
+            }
+            const updatedAt = new Date().toISOString();
+            localStorage.setItem(personalReviewStorageKey(username, movieId), JSON.stringify({
+                rating,
+                comment: editor.elements.comment.value.trim(),
+                spoiler: editor.elements.spoiler.checked,
+                createdAt: previous ? previous.createdAt || previous.updatedAt || sampleReviewDate : updatedAt,
+                updatedAt
+            }));
+            loadEditor();
+            renderReviews();
+            saveStatus.textContent = "관람평을 저장했어요.";
+        } catch (error) {
+            saveStatus.textContent = "관람평을 저장하지 못했어요.";
+        }
+    });
 
     function readReviewLikes() {
         try {
@@ -466,36 +640,51 @@ function setupMovieReviews() {
 
     function renderReviews() {
         const ownReview = getOwnMovieReview();
-        const allReviews = ownReview ? [ownReview, ...reviews] : [...reviews];
         const username = followingOnly ? localStorage.getItem(authSessionKey) : null;
         const followed = username ? readFollowedProfileIds(username) : new Set();
-        const sortedReviews = followingOnly
-            ? allReviews.filter(review => followed.has(review.authorId))
-            : allReviews;
+        const sortedReviews = reviews.filter(function (review) {
+            return (!followingOnly || followed.has(review.authorId)) &&
+                (!hideSpoilers.checked || review.spoiler !== true);
+        });
         sortedReviews.sort(function (first, second) {
             const recency = (first.daysAgo ?? Number.MAX_SAFE_INTEGER) - (second.daysAgo ?? Number.MAX_SAFE_INTEGER);
-            if (sortByLikes) {
+            if (sortSelect.value === "likes") {
                 const firstLikes = first.likes + Number(likedReviewIds.has(first.id));
                 const secondLikes = second.likes + Number(likedReviewIds.has(second.id));
                 return secondLikes - firstLikes || recency;
             }
             return recency;
         });
-        count.textContent = sortedReviews.length + "건";
+        if (ownReview) {
+            sortedReviews.unshift(ownReview);
+        }
+        count.textContent = "(" + (reviews.length + Number(Boolean(ownReview))) + ")";
         if (sortedReviews.length) {
             message.textContent = "";
         } else if (followingOnly && !username) {
             message.textContent = "로그인하면 팔로잉 관람평을 볼 수 있어요.";
+        } else if (hideSpoilers.checked && reviews.some(review =>
+            review.spoiler === true && (!followingOnly || followed.has(review.authorId)))) {
+            message.textContent = "스포일러를 숨겨 표시할 관람평이 없어요.";
         } else {
             message.textContent = followingOnly
                 ? "팔로우한 계정이 이 영화에 남긴 관람평이 없어요."
                 : "등록된 관람평이 없습니다.";
         }
-        sortButton.disabled = allReviews.length < 2;
+        sortSelect.disabled = reviews.length < 2;
         list.replaceChildren(...sortedReviews.map(review => createMovieReviewCard(review, likedReviewIds.has(review.id))));
     }
 
     list.addEventListener("click", function (event) {
+        if (event.target.closest(".movie-review-edit")) {
+            const review = readPersonalReview(getUser(), movieId);
+            if (review) {
+                loadEditor(review);
+                editor.elements.comment.focus({ preventScroll: true });
+                editor.scrollIntoView({ block: "start" });
+            }
+            return;
+        }
         const button = event.target.closest(".movie-review-like");
         if (!button) {
             return;
@@ -518,13 +707,8 @@ function setupMovieReviews() {
         }
     });
 
-    sortButton.addEventListener("click", function () {
-        sortByLikes = !sortByLikes;
-        sortLabel.textContent = sortByLikes ? "추천순" : "최신순";
-        sortButton.title = sortByLikes ? "최신순으로 보기" : "추천순으로 보기";
-        sortButton.dataset.order = sortByLikes ? "recommended" : "latest";
-        renderReviews();
-    });
+    sortSelect.addEventListener("change", renderReviews);
+    hideSpoilers.addEventListener("change", renderReviews);
 
     for (const button of filterButtons) {
         button.addEventListener("click", function () {
@@ -539,6 +723,7 @@ function setupMovieReviews() {
         });
     }
 
+    submit.disabled = true;
     fetchMovieJson("data/4_CINEON_history.json")
         .then(function (history) {
             reviews = [];
@@ -549,6 +734,9 @@ function setupMovieReviews() {
                 }
             }
             renderReviews();
+            loadEditor();
+            submit.disabled = false;
+            hideSpoilers.disabled = false;
             for (const button of filterButtons) {
                 button.disabled = false;
             }
@@ -562,14 +750,22 @@ function setupMovieReviews() {
                         followProfiles.some(profile => event.key === followProfileStorageKey(username, profile.id))))) {
                     renderReviews();
                 }
+                if (event.key === null || event.key === authSessionKey ||
+                    (username && event.key === personalReviewStorageKey(username, movieId))) {
+                    loadEditor();
+                }
             });
             window.addEventListener("pageshow", function (event) {
                 if (event.persisted) {
                     likedReviewIds = readReviewLikes();
                     renderReviews();
+                    loadEditor();
                 }
             });
-            menuLogout.addEventListener("click", renderReviews);
+            menuLogout.addEventListener("click", function () {
+                loadEditor();
+                renderReviews();
+            });
         })
         .catch(function (error) {
             message.textContent = "관람평을 불러오지 못했습니다.";

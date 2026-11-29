@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="home-page">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,34 +22,7 @@
 
                 <a href="4_CINEON_index.html" class="logo" title="CINE:ON 홈">CINE:ON</a>
 
-                <nav class="main-nav">
-                    <div class="submenu-background"></div>
-                    <ul class="nav-list">
-                        <li><a href="4_CINEON_index.html#movies" title="영화">영화</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#movies" title="전체영화">전체영화</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="예매">예매</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="상영시간표">상영시간표</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="영화관">영화관</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="전체영화관">전체영화관</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_index.html#events" title="이벤트">이벤트</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#events" title="진행중 이벤트">진행중 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="지난 이벤트">지난 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="시사회">시사회</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="제휴/할인">제휴/할인</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </nav>
+                <nav class="main-nav" data-shared-nav aria-label="주 메뉴"></nav>
 
                 <div class="user-menu">
                     <a href="4_CINEON_login.html" title="로그인">로그인</a>
@@ -116,7 +89,7 @@
                 <section class="review-section" aria-labelledby="review-heading">
                     <div class="nearby-header review-header">
                         <h2 class="section-heading" id="review-heading">
-                            <button type="button" class="review-more" aria-controls="review-list" aria-expanded="false" disabled>지금 뜨는 관람평 <span class="heading-arrow" aria-hidden="true">›</span></button>
+                            <a href="#">지금 뜨는 관람평 <span class="heading-arrow" aria-hidden="true">›</span></a>
                         </h2>
                     </div>
                     <div class="movie-list-section review-slider">
@@ -135,11 +108,7 @@
                         <h2 class="section-heading"><a href="#" title="큐레이션 더 보기">큐레이션 <span class="heading-arrow">›</span></a></h2>
                     </div>
                     <div class="curation-content">
-                        <div class="curation-featured">
-                            <a class="movie-poster" href="4_CINEON_timetable.html" title="예매하기" data-movie="age">
-                                <img src="images/4_poster-age.jpg" alt="철들 무렵 포스터">
-                            </a>
-                        </div>
+                        <div class="curation-featured"></div>
                         <div class="curation-info">
                             <p class="curation-category">이 영화들도 좋아하실 것 같아요!</p>
                             <a class="curation-title" href="#" title="추천 영화 더 보기">#당신의_취향을_닮은_영화</a>
@@ -148,28 +117,7 @@
                                 <p>박스오피스 순위에서 벗어나 회원님만을 위해 선정한 독립영화, 재개봉작 및 숨겨진 작품을 만나보는 건 어떤가요?</p>
                                 <p>CINE:ON이 추천하는 특별한 영화를 만나보세요.</p>
                             </div>
-                            <div class="curation-cards">
-                                <article class="curation-card">
-                                    <a class="movie-poster" href="4_CINEON_timetable.html" title="예매하기" data-movie="lookback">
-                                        <img src="images/4_poster-lookback.jpg" alt="룩백 포스터">
-                                    </a>
-                                </article>
-                                <article class="curation-card">
-                                    <a class="movie-poster" href="4_CINEON_timetable.html" title="예매하기" data-movie="guardians">
-                                        <img src="images/4_poster-guardians.jpg" alt="전자오락수호대 포스터">
-                                    </a>
-                                </article>
-                                <article class="curation-card">
-                                    <a class="movie-poster" href="4_CINEON_timetable.html" title="예매하기" data-movie="whale">
-                                        <img src="images/4_poster-whalefall.jpg" alt="웨일폴: 고래에 먹힌 남자 포스터">
-                                    </a>
-                                </article>
-                                <article class="curation-card">
-                                    <a class="movie-poster" href="4_CINEON_timetable.html" title="예매하기" data-movie="odyssey">
-                                        <img src="images/4_poster-odyssey.jpg" alt="오디세이 포스터">
-                                    </a>
-                                </article>
-                            </div>
+                            <div class="curation-cards"></div>
                         </div>
                     </div>
                 </div>
@@ -181,32 +129,7 @@
                             이벤트 <span class="heading-arrow">›</span>
                         </a>
                     </h2>
-                    <div class="event-list">
-                        <a class="event-card" href="#" title="이벤트 상세 보기">
-                            <div class="event-image"><img src="images/4_poster-guardians.jpg" alt="전자오락수호대 포스터"></div>
-                            <div class="event-info"><span class="event-category">시사회</span><h3 class="event-title">&lt;전자오락수호대&gt; 개봉 2주차 무대인사</h3></div>
-                        </a>
-                        <a class="event-card" href="#" title="이벤트 상세 보기">
-                            <div class="event-image"><img src="images/4_poster-lookback.jpg" alt="룩백 포스터"></div>
-                            <div class="event-info"><span class="event-category">굿즈</span><h3 class="event-title">&lt;룩백&gt; 엽서세트 증정 이벤트</h3></div>
-                        </a>
-                        <a class="event-card" href="#" title="이벤트 상세 보기">
-                            <div class="event-image"><img src="images/4_poster-chiikawa.jpg" alt="극장판 치이카와: 인어 섬의 비밀 포스터"></div>
-                            <div class="event-info"><span class="event-category">굿즈</span><h3 class="event-title">&lt;극장판 치이카와: 인어 섬의 비밀&gt; 3주차 현장 증정 이벤트</h3></div>
-                        </a>
-                        <a class="event-card" href="#" title="이벤트 상세 보기">
-                            <div class="event-image"><img src="images/4_poster-tazza.jpg" alt="타짜: 벨제붑의 노래 포스터"></div>
-                            <div class="event-info"><span class="event-category">시사회</span><h3 class="event-title">&lt;타짜: 벨제붑의 노래&gt; GV</h3></div>
-                        </a>
-                        <a class="event-card" href="#" title="이벤트 상세 보기">
-                            <div class="event-image"><img src="images/4_movie01_02.jpg" alt="청년문화예술패스 혜택 안내"></div>
-                            <div class="event-info"><span class="event-category">할인</span><h3 class="event-title">청년문화예술패스 혜택 안내</h3></div>
-                        </a>
-                        <a class="event-card" href="#" title="이벤트 상세 보기">
-                            <div class="event-image"><img src="images/4_poster-whalefall.jpg" alt="웨일폴: 고래에 먹힌 남자 포스터"></div>
-                            <div class="event-info"><span class="event-category">굿즈</span><h3 class="event-title">&lt;웨일폴: 고래에 먹힌 남자&gt; 1주차 현장 증정 이벤트</h3></div>
-                        </a>
-                    </div>
+                    <div class="event-list"></div>
                 </div>
             </section>
             <section class="notice-section">
@@ -216,42 +139,13 @@
                             공지사항 <span class="heading-arrow">›</span>
                         </a>
                     </h2>
-                    <ul class="notice-list">
-                        <li>
-                            <a class="notice-card" href="#" title="공지사항 상세 보기">
-                                <h3 class="notice-title">CINE:ON 홈페이지 이용 안내</h3>
-                                <time datetime="2026-09-27">2026.09.27</time>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="notice-card" href="#" title="공지사항 상세 보기">
-                                <h3 class="notice-title">멤버십 포인트 적립 및 사용 안내</h3>
-                                <time datetime="2026-09-11">2026.09.11</time>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="notice-card" href="#" title="공지사항 상세 보기">
-                                <h3 class="notice-title">개인정보처리방침 변경 안내</h3>
-                                <time datetime="2026-09-01">2026.09.01</time>
-                            </a>
-                        </li>
-                    </ul>
+                    <ul class="notice-list"></ul>
                 </div>
             </section>
-            <nav class="support-links" aria-label="고객센터">
-                <a href="4_CINEON_mypage.html#inquiries" title="1:1 문의">
-                    <img src="images/4_icon_chat.svg" alt="">
-                    <span>1:1 문의</span>
-                </a>
-            </nav>
+            <nav class="support-links" aria-label="고객센터"></nav>
         </main>
 
-        <footer class="site-footer">
-            <div class="footer">
-                <p>서울특별시 용산구 청파로47길 100 숙명여자대학교 505호 이메일 cineon@partner.cineon.co.kr</p>
-                <p>COPYRIGHT © CINE:ON, Inc. All rights reserved</p>
-            </div>
-        </footer>
+        <footer class="site-footer" data-shared-footer></footer>
 
         <script src="js/4_CINEON_auth.js"></script>
         <script src="js/4_CINEON_common.js"></script>

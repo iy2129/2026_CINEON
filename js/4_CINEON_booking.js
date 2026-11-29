@@ -21,7 +21,11 @@ const sum_total = document.getElementById("sum-total");
 const next_btn = document.getElementById("next-btn");
 const seat_form = document.getElementById("seat-form");
 
-let booking = JSON.parse(localStorage.getItem("cineon_booking"));
+const returningToSeats = takeBookingReturn("seats");
+const previousSeats = isBookingHistoryNavigation() ? history.state?.cineonSeats : null;
+const enteringFromTimetable = sessionStorage.getItem("cineon_booking_next") === "true";
+const booking = previousSeats || (returningToSeats || enteringFromTimetable
+    ? JSON.parse(sessionStorage.getItem("cineon_booking")) : null);
 let reservations = JSON.parse(localStorage.getItem("cineon_reservations")) || [];
 
 let movie = null;
@@ -35,8 +39,9 @@ let manual = false;
 
 if (!booking || !booking.schedule) {
     alert("상영시간을 먼저 선택해주세요.");
-    location.href = "4_CINEON_timetable.html";
+    location.replace("4_CINEON_timetable.html");
 } else if (requireLogin("4_CINEON_booking.html")) {
+    sessionStorage.removeItem("cineon_booking_next");
     fetch("data/4_CINEON_data.json")
         .then(response => response.json())
         .then(result => {
@@ -67,10 +72,10 @@ function removeSeat(list, seat) {
 }
 
 function start() {
-    if (booking.people) {
+    if ((previousSeats || returningToSeats) && booking.people) {
         people = booking.people;
     }
-    if (booking.seats && booking.seats.length > 0) {
+    if ((previousSeats || returningToSeats) && booking.seats?.length > 0) {
         picked_seats = booking.seats;
         manual = true;
     }
@@ -434,7 +439,8 @@ function saveBooking() {
     booking.time_text = document.getElementById("show-time").innerText;
     booking.start = schedule.start;
     booking.people_text = sum_people.innerText;
-    localStorage.setItem("cineon_booking", JSON.stringify(booking));
+    sessionStorage.setItem("cineon_booking", JSON.stringify(booking));
+    history.replaceState({ ...history.state, cineonSeats: booking }, "");
 }
 
 function update() {

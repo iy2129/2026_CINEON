@@ -22,34 +22,7 @@
 
                 <a href="4_CINEON_index.html" class="logo" title="CINE:ON 홈">CINE:ON</a>
 
-                <nav class="main-nav">
-                    <div class="submenu-background"></div>
-                    <ul class="nav-list">
-                        <li><a href="4_CINEON_index.html#movies" title="영화">영화</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#movies" title="전체영화">전체영화</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="예매">예매</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="상영시간표">상영시간표</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="영화관">영화관</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="전체영화관">전체영화관</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_index.html#events" title="이벤트">이벤트</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#events" title="진행중 이벤트">진행중 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="지난 이벤트">지난 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="시사회">시사회</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="제휴/할인">제휴/할인</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </nav>
+                <nav class="main-nav" data-shared-nav aria-label="주 메뉴"></nav>
 
                 <div class="user-menu">
                     <a href="4_CINEON_login.html" title="로그인">로그인</a>
@@ -71,11 +44,6 @@
                     <label for="auth-password">비밀번호</label>
                     <input type="password" id="auth-password" autocomplete="current-password" maxlength="72" required>
                     <button type="submit" class="btn-booking" disabled>로그인</button>
-                    <p class="auth-demo">
-                        <strong>공용 데모 계정</strong><br>
-                        아이디 <code>cineon-demo</code> · 비밀번호 <code>CineonDemo!27</code><br>
-                        아이디 <code>hamada</code> · 비밀번호 <code>1111</code>
-                    </p>
                 </form>
                 <p class="auth-switch">아직 계정이 없으신가요? <a href="4_CINEON_signup.html">회원가입</a></p>
                 <div class="auth-signed-in" hidden>
@@ -86,12 +54,8 @@
             </section>
         </main>
 
-        <footer class="site-footer">
-            <div class="footer">
-                <p>서울특별시 용산구 청파로47길 100 숙명여자대학교 505호 이메일 cineon@partner.cineon.co.kr</p>
-                <p>COPYRIGHT © CINE:ON, Inc. All rights reserved</p>
-            </div>
-        </footer>
+        <footer class="site-footer" data-shared-footer></footer>
+        <script src="js/4_CINEON_common.js"></script>
         <script src="js/4_CINEON_auth.js"></script>
     </body>
 </html>

@@ -22,34 +22,7 @@
 
                 <a href="4_CINEON_index.html" class="logo" title="CINE:ON 홈">CINE:ON</a>
 
-                <nav class="main-nav">
-                    <div class="submenu-background"></div>
-                    <ul class="nav-list">
-                        <li><a href="4_CINEON_index.html#movies" title="영화">영화</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#movies" title="전체영화">전체영화</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="예매">예매</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="상영시간표">상영시간표</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_timetable.html" title="영화관">영화관</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_timetable.html" title="전체영화관">전체영화관</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="4_CINEON_index.html#events" title="이벤트">이벤트</a>
-                            <ul class="submenu">
-                                <li><a href="4_CINEON_index.html#events" title="진행중 이벤트">진행중 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="지난 이벤트">지난 이벤트</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="시사회">시사회</a></li>
-                                <li><a href="4_CINEON_index.html#events" title="제휴/할인">제휴/할인</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </nav>
+                <nav class="main-nav" data-shared-nav aria-label="주 메뉴"></nav>
 
                 <div class="user-menu">
                     <a href="4_CINEON_login.html" title="로그인">로그인</a>
@@ -107,7 +80,7 @@
                         </div>
                         <div class="payment-coupons">
                             <label title="할인쿠폰 선택"><input type="radio" name="discount-coupon" value="coupon-1"><span>할인쿠폰</span></label>
-                            <label title="CINE:ON 관람권 선택"><input type="radio" name="discount-coupon" value="coupon-3" data-amount="14000" data-count="0" data-name="CINE:ON 관람권"><span>CINE:ON 관람권</span></label>
+                            <label title="CINE:ON 관람권 선택"><input type="radio" name="discount-coupon" value="coupon-3"><span>CINE:ON 관람권</span></label>
                         </div>
                         <select id="payment-coupon-choice" aria-label="할인쿠폰 선택" hidden disabled>
                             <option value="">할인쿠폰을 선택해 주세요</option>
@@ -129,7 +102,6 @@
                                 <button type="button" id="payment-point-all" disabled>모두 사용</button>
                             </div>
                         </div>
-                        <p class="payment-hint">· CINE:ON 관람권은 1장당 최대 14,000원까지 할인됩니다.</p>
                     </section>
 
                     <section class="payment-section">
@@ -159,7 +131,20 @@
                                 <option>카카오페이</option>
                                 <option>네이버페이</option>
                             </select>
-                            <p id="payment-mobile" hidden>휴대폰 결제로 진행합니다.</p>
+                            <fieldset id="payment-mobile" hidden disabled>
+                                <legend>휴대폰 결제 정보</legend>
+                                <label for="payment-carrier">통신사</label>
+                                <select id="payment-carrier" name="carrier" required>
+                                    <option value="">통신사를 선택해 주세요</option>
+                                    <option>SKT</option>
+                                    <option>KT</option>
+                                    <option>LG U+</option>
+                                    <option>알뜰폰</option>
+                                </select>
+                                <label for="payment-phone">휴대폰 번호</label>
+                                <input id="payment-phone" name="phone" type="tel" autocomplete="tel-national" maxlength="13"
+                                    placeholder="010-1234-5678" pattern="01[016789]-?[0-9]{3,4}-?[0-9]{4}" required>
+                            </fieldset>
                         </div>
                     </section>
 
@@ -170,24 +155,7 @@
                                 <span>결제대행 서비스 약관 필수 동의</span>
                             </label>
                         </h3>
-                        <div class="payment-terms">
-                            <div class="payment-term-row">
-                                <span>전자금융거래 기본약관</span>
-                                <button type="button" class="payment-terms-view" title="전자금융거래 기본약관 내용 보기">내용보기</button>
-                            </div>
-                            <div class="payment-term-row">
-                                <span>개인정보 수집 및 이용에 대한 동의</span>
-                                <button type="button" class="payment-terms-view" title="개인정보 수집 및 이용에 대한 동의 내용 보기">내용보기</button>
-                            </div>
-                            <div class="payment-term-row">
-                                <span>개인정보의 제 3자 제공 동의</span>
-                                <button type="button" class="payment-terms-view" title="개인정보의 제 3자 제공 동의 내용 보기">내용보기</button>
-                            </div>
-                            <div class="payment-term-row">
-                                <span>개인정보의 처리 위탁 동의</span>
-                                <button type="button" class="payment-terms-view" title="개인정보의 처리 위탁 동의 내용 보기">내용보기</button>
-                            </div>
-                        </div>
+                        <div class="payment-terms"></div>
                     </section>
 
                     <section class="payment-consent payment-refund">
@@ -207,7 +175,7 @@
                 <aside class="payment-summary payment-side">
                     <h2 id="sum-title">예매 정보</h2>
                     <div class="show-info">
-                        <img class="show-poster" src="images/4_poster-chiikawa.jpg" width="84" height="120" alt="">
+                        <img class="show-poster" src="images/4_poster-chiikawa.jpg" width="84" height="120" alt="극장판 치이카와: 인어 섬의 비밀 포스터">
                         <div class="show-text">
                             <strong class="show-title"></strong>
                             <span class="show-place"></span>
@@ -237,19 +205,14 @@
                         </div>
                     </dl>
                     <div class="summary-actions">
-                        <a href="4_CINEON_booking.html" class="summary-back" title="인원·좌석 선택 페이지로 돌아가기">이전</a>
+                        <a href="4_CINEON_booking.html" class="summary-back" data-booking-return="seats" title="인원·좌석 선택 페이지로 돌아가기">이전</a>
                         <button type="submit" class="btn-booking" title="필수 약관 동의 후 결제 완료 페이지로 이동">결제하기</button>
                     </div>
                 </aside>
             </form>
         </div>
 
-        <footer class="site-footer">
-            <div class="footer">
-                <p>서울특별시 용산구 청파로47길 100 숙명여자대학교 505호 이메일 cineon@partner.cineon.co.kr</p>
-                <p>COPYRIGHT © CINE:ON, Inc. All rights reserved</p>
-            </div>
-        </footer>
+        <footer class="site-footer" data-shared-footer></footer>
 
         <script src="js/4_CINEON_common.js"></script>
         <script src="js/4_CINEON_payment.js"></script>

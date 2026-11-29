@@ -15,6 +15,12 @@ const followView = document.querySelector(".mypage-follow-view");
 const followTabs = document.querySelectorAll(".mypage-follow-tabs a");
 const followList = document.querySelector(".mypage-follow-list");
 const followEmpty = document.querySelector(".mypage-follow-empty");
+const publicProfile = document.querySelector(".mypage-public-profile");
+const publicName = document.getElementById("mypage-public-name");
+const publicReviews = publicProfile.querySelector(".mypage-public-reviews");
+const publicMessage = publicProfile.querySelector(".mypage-public-message");
+const publicBack = publicProfile.querySelector(".mypage-follow-back");
+let publicReviewsLoaded = false;
 const followingCounts = document.querySelectorAll(".mypage-following-count");
 const followUsername = localStorage.getItem(authSessionKey);
 const followerProfiles = followUsername === "hamada"
@@ -29,7 +35,7 @@ function updateFollowing(followed) {
     for (const count of followingCounts) {
         count.textContent = followed.size;
     }
-    for (const button of followList.querySelectorAll(".mypage-follow-button")) {
+    for (const button of mypageContent.querySelectorAll(".mypage-follow-button")) {
         const profile = followProfiles.find(item => item.id === button.dataset.profileId);
         const isFollowing = followed.has(profile.id);
         button.textContent = isFollowing ? "팔로잉" : "팔로우";
@@ -65,12 +71,20 @@ function renderFollowList(profiles) {
         button.className = "mypage-follow-button";
         button.type = "button";
         button.dataset.profileId = profile.id;
-        row.append(avatar, account, button);
+        if (profile.id === "capybara") {
+            const link = document.createElement("a");
+            link.href = "#profile-capybara";
+            link.className = "mypage-follow-profile-link";
+            link.append(avatar, account);
+            row.append(link, button);
+        } else {
+            row.append(avatar, account, button);
+        }
         followList.appendChild(row);
     }
 }
 
-followList.addEventListener("click", function (event) {
+mypageContent.addEventListener("click", function (event) {
     const button = event.target.closest(".mypage-follow-button");
     if (!button || !followUsername) {
         return;
@@ -81,6 +95,96 @@ followList.addEventListener("click", function (event) {
     // 현재 목록에서 바로 다시 팔로우할 수 있도록 이 행을 남긴다.
     updateFollowing(readFollowedProfileIds(followUsername));
 });
+
+function renderPublicProfile() {
+    if (publicReviewsLoaded) {
+        return;
+    }
+    publicReviewsLoaded = true;
+    publicMessage.textContent = "프로필을 불러오는 중이에요.";
+    const history = fetch("data/4_CINEON_history.json").then(function (response) {
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+        return response.json();
+    });
+    Promise.all([mypageCatalog, history]).then(function ([data, history]) {
+        const profile = data.publicProfiles.capybara;
+        const movies = profile.watched.map(id => findById(data.movies, id)).filter(Boolean);
+        renderGenreBars(movies, publicProfile.querySelector(".mypage-public-genres"));
+        const publicTags = publicProfile.querySelector(".mypage-public-tags");
+        const watched = publicProfile.querySelector(".mypage-public-history");
+        const watchedCount = publicProfile.querySelector(".mypage-public-history-count");
+        function showWatched(selectedTag) {
+            const visible = selectedTag ? movies.filter(movie => movie.tags?.includes(selectedTag)) : movies;
+            watchedCount.textContent = visible.length;
+            watched.replaceChildren(...visible.map(movie => makeMovieTile(movie, movie.detail || "#")));
+        }
+        renderTagButtons(movies, publicTags, watched.id, function (button) {
+            const selected = button.getAttribute("aria-pressed") !== "true";
+            for (const tag of publicTags.querySelectorAll("button")) {
+                tag.setAttribute("aria-pressed", String(selected && tag === button));
+            }
+            showWatched(selected ? button.textContent : "");
+        });
+        showWatched("");
+        layoutTags(publicTags);
+        const wishes = profile.wishes.map(id => findById(data.movies, id)).filter(Boolean);
+        publicProfile.querySelector(".mypage-public-wish-count").textContent = wishes.length;
+        publicProfile.querySelector(".mypage-public-wishes-empty").hidden = wishes.length > 0;
+        publicProfile.querySelector(".mypage-public-wishes").replaceChildren(
+            ...wishes.map(movie => makeMovieTile(movie, movie.detail || "#"))
+        );
+        for (const relation of ["followers", "following"]) {
+            const accounts = profile[relation].map(id => findById(followProfiles, id)).filter(Boolean);
+            publicProfile.querySelector('[data-public-count="' + relation + '"]').textContent = accounts.length;
+            const list = publicProfile.querySelector(".mypage-public-" + relation);
+            for (const account of accounts) {
+                const row = document.createElement("li");
+                const avatar = document.createElement(account.avatar ? "img" : "span");
+                avatar.className = "mypage-follow-avatar";
+                if (account.avatar) {
+                    avatar.src = account.avatar;
+                    avatar.alt = "";
+                } else {
+                    avatar.textContent = "C";
+                    avatar.setAttribute("aria-hidden", "true");
+                }
+                const name = document.createElement("strong");
+                name.textContent = account.name;
+                row.append(avatar, name);
+                list.appendChild(row);
+            }
+        }
+        for (const review of history.reviews) {
+            if (review.authorId !== "capybara") {
+                continue;
+            }
+            const movie = findById(data.movies, review.movie);
+            if (!movie) {
+                continue;
+            }
+            const row = document.createElement("li");
+            row.appendChild(makeReviewCard({
+                title: movie.title,
+                detail: movieReviewHref(movie.id),
+                review: {
+                    dateLabel: new Date(review.date + "T00:00:00").toLocaleDateString("ko-KR"),
+                    rating: review.rating,
+                    text: review.spoiler ? "스포일러가 포함된 관람평이에요." : review.text,
+                    likes: review.likes
+                }
+            }, true));
+            publicReviews.appendChild(row);
+        }
+        publicProfile.querySelector(".mypage-public-reviews-empty").hidden = publicReviews.children.length > 0;
+        publicProfile.querySelector(".mypage-public-review-count").textContent = publicReviews.children.length;
+        publicMessage.textContent = "";
+    }).catch(function () {
+        publicReviewsLoaded = false;
+        publicMessage.textContent = "프로필을 불러오지 못했어요.";
+    });
+}
 
 new ResizeObserver(function () {
     const { right } = mypageLogo.getBoundingClientRect();
@@ -95,6 +199,11 @@ function renderMypageRoute() {
     const showFollowers = hash === "#followers";
     const showFollowing = hash === "#following";
     const showFollow = showFollowers || showFollowing;
+    const publicRoute = hash.match(/^#profile-capybara(?:-(activity|followers|following))?$/);
+    const showPublicProfile = Boolean(publicRoute);
+    if (showFollow) {
+        publicBack.href = hash;
+    }
     const enteringFollow = showFollow && followView.hidden;
     const showHearts = hash === "#hearts";
     const tabHash = showHearts ? "#activity" : hash;
@@ -116,7 +225,8 @@ function renderMypageRoute() {
         }
     }
 
-    profileView.hidden = showService || showFollow || showCalendarReviews;
+    profileView.hidden = showService || showFollow || showCalendarReviews || showPublicProfile;
+    publicProfile.hidden = !showPublicProfile;
     followView.hidden = !showFollow;
     calendarReviewView.hidden = !showCalendarReviews;
     const followed = followUsername ? readFollowedProfileIds(followUsername) : new Set();
@@ -158,7 +268,22 @@ function renderMypageRoute() {
         tab.tabIndex = selected ? 0 : -1;
         document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected || showRatings;
     }
-    if (showCalendarReviews) {
+    if (showPublicProfile) {
+        const view = publicRoute[1] || "home";
+        for (const panel of publicProfile.querySelectorAll("[data-public-view]")) {
+            panel.hidden = panel.dataset.publicView !== view;
+        }
+        for (const link of publicProfile.querySelectorAll(".mypage-public-tabs a, .mypage-followers a")) {
+            if (link.hash === hash) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        }
+        renderPublicProfile();
+        publicName.focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+    } else if (showCalendarReviews) {
         month = new Date(calendarReviewMonth[1] + "-" + calendarReviewMonth[2] + "-01T00:00:00");
         renderCalendar();
         calendarReviewTitle.focus({ preventScroll: true });
@@ -173,7 +298,7 @@ function renderMypageRoute() {
     } else {
         window.scrollTo({ top: 0 });
     }
-    requestAnimationFrame(layoutTags);
+    requestAnimationFrame(layoutProfileTags);
 }
 
 for (const tab of mypageTabs) {
@@ -270,9 +395,6 @@ shareProfile.addEventListener("click", async function () {
     }
 });
 
-function movieReviewHref(movieId) {
-    return "4_CINEON_myreview.html?movie=" + encodeURIComponent(movieId);
-}
 
 function makeMovieTile(movie, href, rating) {
     const row = document.createElement("li");
@@ -280,11 +402,11 @@ function makeMovieTile(movie, href, rating) {
     const image = document.createElement("img");
     image.className = "mypage-tile-poster";
     image.src = movie.poster;
-    image.alt = "";
+    image.alt = movie.title + " 포스터";
     image.loading = "lazy";
     if (href) {
         content.href = href;
-        image.title = rating ? "내 평가 보기" : "영화 상세 보기";
+        content.title = movie.title + (rating ? " 내 평가 보기" : " 영화 상세 보기");
         image.setAttribute("aria-hidden", "true");
     }
 
@@ -334,7 +456,27 @@ function renderRatings() {
     activityRatingCount.textContent = ratings.length;
     activityRatingsEmpty.hidden = ratings.length > 0;
     activityRatings.replaceChildren(...ratings.map(function ({ movie, review }) {
-        return makeMovieTile(movie, movieReviewHref(movie.id), review.rating);
+        const date = new Date(review.createdAt || review.updatedAt);
+        const reviewDate = Number.isFinite(date.getTime()) ? date : new Date(sampleReviewDate);
+        let likes = 0;
+        try {
+            const liked = JSON.parse(localStorage.getItem("cineon:review-likes:" + movie.id));
+            likes = Number(Array.isArray(liked) && liked.includes("own:" + username));
+        } catch {
+            // 저장된 좋아요 정보가 손상된 경우에도 관람평을 표시한다.
+        }
+        const row = document.createElement("li");
+        row.appendChild(makeReviewCard({
+            title: movie.title,
+            detail: movieReviewHref(movie.id),
+            review: {
+                dateLabel: reviewDate.toLocaleDateString("ko-KR"),
+                rating: review.rating,
+                text: review.comment?.trim() || "별점만 남겼어요.",
+                likes
+            }
+        }, true));
+        return row;
     }));
     ratingsEmpty.hidden = ratings.length > 0;
     ratingsList.replaceChildren();
@@ -354,7 +496,7 @@ function renderRatings() {
         title.textContent = movie.title;
         link.setAttribute("aria-labelledby", title.id);
         poster.src = movie.poster;
-        poster.alt = "";
+        poster.alt = movie.title + " 포스터";
         poster.loading = "lazy";
         score.className = "mypage-rating-score";
         stars.className = "rating-stars";
@@ -376,7 +518,7 @@ function renderWishes() {
     heartCount.textContent = movies.length;
     wishesEmpty.hidden = movies.length > 0;
     wishList.replaceChildren(...movies.map(function (movie) {
-        return makeMovieTile(movie, movie.detail || null);
+        return makeMovieTile(movie, movie.detail || "#");
     }));
 }
 
@@ -508,13 +650,13 @@ posterMoreButton.addEventListener("click", function () {
 
 new ResizeObserver(updatePosterRows).observe(posterList);
 
-function layoutTags() {
-    const width = tagList.clientWidth;
-    const items = Array.from(tagList.children);
+function layoutTags(list = tagList) {
+    const width = list.clientWidth;
+    const items = Array.from(list.children);
     if (!width || !items.length) {
         return;
     }
-    tagList.classList.remove("is-positioned");
+    list.classList.remove("is-positioned");
 
     const sizes = items.map(function (item) {
         const button = item.firstElementChild.getBoundingClientRect();
@@ -539,8 +681,8 @@ function layoutTags() {
         item.style.setProperty("--tag-top", position.top - top + 4 + "px");
         item.style.setProperty("--tag-width", position.width + "px");
     });
-    tagList.style.setProperty("--tag-cloud-height", bottom - top + 8 + "px");
-    tagList.classList.add("is-positioned");
+    list.style.setProperty("--tag-cloud-height", bottom - top + 8 + "px");
+    list.classList.add("is-positioned");
 }
 
 function findTagPosition(size, width, positions, index) {
@@ -567,57 +709,62 @@ function findTagPosition(size, width, positions, index) {
     return null;
 }
 
-window.addEventListener("resize", layoutTags);
+function layoutProfileTags() {
+    layoutTags();
+    layoutTags(publicProfile.querySelector(".mypage-public-tags"));
+}
 
-function renderTags() {
-    const tagCounts = new Map();
-    for (const movie of historyMovies) {
-        for (const tag of new Set(movie.tags || [])) {
-            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-        }
-    }
+window.addEventListener("resize", layoutProfileTags);
 
-    const displayedTags = Array.from(tagCounts)
+function renderTagButtons(movies, target, historyId, onSelect) {
+    const displayedTags = countMovieLabels(movies, "tags")
         .filter(function ([, count]) {
             return count >= 2;
         })
-        .sort(function (first, second) {
-            return second[1] - first[1];
-        })
         .slice(0, 6);
 
+    target.replaceChildren();
     for (const [tag, count] of displayedTags) {
         const item = document.createElement("li");
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = tag;
         button.title = filterTooltip;
-        button.setAttribute("aria-controls", posterList.id);
+        button.setAttribute("aria-controls", historyId);
         button.setAttribute("aria-pressed", "false");
         button.style.setProperty("--tag-size", Math.min(16 + (count - 2) * 8, 32) + "px");
         button.style.setProperty("--tag-weight", Math.min(400 + (count - 2) * 300, 800));
         button.addEventListener("click", function () {
-            setHistoryTag(button.getAttribute("aria-pressed") === "true" ? null : button);
+            onSelect(button);
         });
         item.appendChild(button);
-        tagList.appendChild(item);
+        target.appendChild(item);
     }
-    tagList.closest(".mypage-tags-card").hidden = displayedTags.length === 0;
-    layoutTags();
-    document.fonts.ready.then(layoutTags);
+    target.closest(".mypage-tags-card").hidden = displayedTags.length === 0;
 }
 
-function renderHistory() {
-    const genres = new Map();
-    for (const movie of historyMovies) {
-        for (const genre of movie.genres) {
-            genres.set(genre, (genres.get(genre) || 0) + 1);
+function renderTags() {
+    renderTagButtons(historyMovies, tagList, posterList.id, function (button) {
+        setHistoryTag(button.getAttribute("aria-pressed") === "true" ? null : button);
+    });
+    layoutTags();
+    document.fonts.ready.then(layoutProfileTags);
+}
+
+function countMovieLabels(movies, key) {
+    const counts = new Map();
+    for (const movie of movies) {
+        for (const label of new Set(movie[key] || [])) {
+            counts.set(label, (counts.get(label) || 0) + 1);
         }
     }
-
-    const displayedGenres = Array.from(genres).sort(function (first, second) {
+    return Array.from(counts).sort(function (first, second) {
         return second[1] - first[1] || first[0].localeCompare(second[0], "ko");
-    }).slice(0, 5);
+    });
+}
+
+function renderGenreBars(movies, target) {
+    const displayedGenres = countMovieLabels(movies, "genres").slice(0, 5);
     const maxCount = displayedGenres[0]?.[1] || 1;
     for (const [genre, count] of displayedGenres) {
         const item = document.createElement("li");
@@ -627,17 +774,20 @@ function renderHistory() {
         const bar = document.createElement("span");
         name.textContent = genre;
         detail.textContent = count + "편";
-        detail.className = "mypage-visually-hidden";
+        detail.className = "mypage-genre-count";
         item.title = genre + " " + detail.textContent;
         plot.className = "mypage-genre-plot";
         bar.className = "mypage-genre-bar";
         bar.style.setProperty("--genre-share", count / maxCount);
         bar.setAttribute("aria-hidden", "true");
-        plot.append(detail, bar);
-        item.append(name, plot);
-        genreList.appendChild(item);
+        plot.appendChild(bar);
+        item.append(name, plot, detail);
+        target.appendChild(item);
     }
+}
 
+function renderHistory() {
+    renderGenreBars(historyMovies, genreList);
     renderPosters();
     renderTags();
 }
@@ -651,7 +801,7 @@ function makeCalendarReview(movie, review) {
     film.className = "mypage-calendar-review-film";
     const poster = document.createElement("img");
     poster.src = movie.poster;
-    poster.alt = "";
+    poster.alt = movie.title + " 포스터";
     const details = document.createElement("div");
     const title = document.createElement("strong");
     title.textContent = movie.title;
@@ -703,14 +853,11 @@ function renderCalendarReviews() {
             day: "numeric"
         });
         group.setAttribute("aria-labelledby", heading.id);
-        const count = document.createElement("p");
-        count.className = "mypage-calendar-day-count";
-        count.textContent = movies.length + "편 감상했어요.";
         const list = document.createElement("ul");
         list.className = "mypage-calendar-reviews";
         list.setAttribute("role", "list");
         list.append(...movies.map(movie => makeCalendarReview(movie, getValidPersonalReview(username, movie.id))));
-        group.append(heading, count, list);
+        group.append(heading, list);
         calendarReviewGroups.appendChild(group);
     }
 }
@@ -808,11 +955,14 @@ document.querySelector(".mypage-month-next").addEventListener("click", function 
 });
 
 renderCalendar();
+const mypageCatalog = fetch("data/4_CINEON_data.json").then(function (response) {
+    if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+    }
+    return response.json();
+});
 renderMypageRoute();
-fetch("data/4_CINEON_data.json")
-    .then(function (response) {
-        return response.json();
-    })
+mypageCatalog
     .then(function (data) {
         wishMovies = data.movies;
         renderWishes();
