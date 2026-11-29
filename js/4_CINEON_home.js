@@ -54,7 +54,7 @@ function makeMovieCard(movie, rank, status) {
                 '<span class="movie-like-count"></span></label>' + actions.innerHTML;
 
             const like = actions.querySelector("input");
-            like.setAttribute("aria-label", movie.title + " 좋아요");
+            like.setAttribute("aria-label", movie.title + " 찜하기");
             actions.querySelector(".movie-like-count").innerText = movie.likes;
             like.checked = isMovieWished(movie.poster);
             like.addEventListener("change", function () {
@@ -93,8 +93,8 @@ function makeReviewCard(movie) {
     card.querySelector(".review-avatar").src = review.avatar;
     card.querySelector(".review-byline strong").innerText = review.author;
     card.querySelector(".review-time").innerText = review.daysAgo === 0 ? "오늘" : review.daysAgo + "일 전";
-    card.querySelector(".review-rating strong").innerText = review.rating;
-    card.querySelector(".review-rating").setAttribute("aria-label", "10점 만점에 " + review.rating + "점");
+    card.querySelector(".review-rating strong").innerText = review.rating.toFixed(1);
+    card.querySelector(".review-rating").setAttribute("aria-label", "5점 만점에 " + review.rating + "점");
     card.querySelector(".review-text").innerText = review.text;
     card.querySelector(".review-like-count").innerText = review.likes;
     card.querySelector(".review-comment-count").innerText = review.comments;

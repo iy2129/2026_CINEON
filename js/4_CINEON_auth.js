@@ -2,6 +2,13 @@ const authForm = document.querySelector(".auth-form");
 const authMessage = document.getElementById("auth-message");
 const loginForm = document.getElementById("login-form");
 const authSessionKey = "cineon-current-user";
+const officialAccountId = "cineon-official";
+const followProfiles = [
+    { id: officialAccountId, name: "CINE:ON", description: "영화 소식을 전하는 시네온" },
+    { id: "mole", name: "두더지씨", avatar: "images/4_avatar-mole.png" },
+    { id: "otter", name: "냅다수달", avatar: "images/4_avatar-otter.png" },
+    { id: "capybara", name: "카피바랑", avatar: "images/4_avatar-capybara.png" }
+];
 const demoAccounts = new Map([
     ["cineon-demo", {
         name: "시네산책",
@@ -13,10 +20,16 @@ const demoAccounts = new Map([
     }],
     ["hamada", {
         name: "하마다",
+        avatar: "images/4_avatar-hamada.png",
         passwordHash: "4bff8e4199f149676265ccc1057f0c22be9e95a0bfa545ba4cefd0e800c8a0aa",
         reviews: {
             tazza: { rating: 5, comment: "마지막 판까지 누가 속이는지 몰라서 숨 죽이고 봤어요." },
-            whale: { rating: 4.5, comment: "고래 뱃속 장면의 압박감이 대단했어요. 한 번 더 보러 갑니다." }
+            whale: { rating: 4.5, comment: "고래 뱃속 장면의 압박감이 대단했어요. 한 번 더 보러 갑니다." },
+            chiikawa: {
+                rating: 4.5,
+                comment: "친구들이 섬의 비밀을 하나씩 알아가는 과정이 재밌었어요. 서로 챙겨 주는 장면이 특히 기억에 남아요.",
+                updatedAt: "2026-11-22T14:10:00+09:00"
+            }
         }
     }]
 ]);
@@ -40,7 +53,25 @@ userMenu.insertBefore(menuLogout, signupLink);
 
 function readAccount(username) {
     const localAccount = JSON.parse(localStorage.getItem("cineon-account-" + username));
-    return localAccount || demoAccounts.get(username) || null;
+    const demoAccount = demoAccounts.get(username);
+    return localAccount ? { avatar: demoAccount?.avatar, ...localAccount } : demoAccount || null;
+}
+
+function followProfileStorageKey(username, profileId) {
+    const id = profileId === officialAccountId ? "official" : profileId;
+    return "cineon-follow-" + id + "-" + username;
+}
+
+function readFollowedProfileIds(username) {
+    const followed = new Set();
+    for (const profile of followProfiles) {
+        const followsByDefault = profile.id === officialAccountId || username === "hamada";
+        const saved = localStorage.getItem(followProfileStorageKey(username, profile.id));
+        if (saved === "true" || (saved === null && followsByDefault)) {
+            followed.add(profile.id);
+        }
+    }
+    return followed;
 }
 
 function personalReviewStorageKey(username, movieId) {
@@ -85,6 +116,10 @@ function showMypageAccount(account) {
     }
     if (!account) {
         mypageLayout.hidden = true;
+        if (mypageLayout.classList.contains("my-review-main") &&
+            new URLSearchParams(window.location.search).get("edit") === "1") {
+            sessionStorage.setItem("cineon_after_login", "4_CINEON_myreview.html" + window.location.search);
+        }
         window.location.replace(loginLink.href);
         return;
     }
@@ -92,6 +127,15 @@ function showMypageAccount(account) {
     const nickname = mypageLayout.querySelector(".mypage-nickname");
     if (nickname) {
         nickname.textContent = nickname.dataset.previewName || account.name + "님";
+    }
+    const avatar = mypageLayout.querySelector(".mypage-avatar img");
+    if (avatar) {
+        avatar.hidden = !account.avatar;
+        if (account.avatar) {
+            avatar.src = account.avatar;
+        } else {
+            avatar.removeAttribute("src");
+        }
     }
     mypageLayout.hidden = false;
 }

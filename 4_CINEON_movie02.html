@@ -226,12 +226,25 @@
                         </section>
                     </div>
                     <div class="movie-review-panel" id="movie-panel-reviews" role="tabpanel" aria-labelledby="movie-tab-reviews" tabindex="0" hidden>
-                        <button class="movie-review-write" type="button" aria-label="관람평 작성 (준비 중)" disabled>관람평 작성</button>
+                        <a class="movie-review-write" href="4_CINEON_myreview.html?movie=tazza&amp;edit=1" title="관람평 작성하기">관람평 작성</a>
                         <div class="movie-review-summary">
                             <h2>실관람평 <span class="movie-review-count"></span></h2>
+                            <div class="movie-review-controls">
+                                <button class="movie-review-sort" type="button" data-order="latest" title="추천순으로 보기" aria-controls="movie-review-list" disabled>
+                                    <span>최신순</span>
+                                    <span class="movie-review-sort-icon" aria-hidden="true">
+                                        <span class="movie-review-sort-down"></span>
+                                        <span class="movie-review-sort-up"></span>
+                                    </span>
+                                </button>
+                                <div class="movie-review-filters" role="group" aria-label="관람평 표시 범위">
+                                    <button class="movie-review-filter" type="button" data-scope="all" title="전체 관람평 보기" aria-controls="movie-review-list" aria-pressed="true" disabled>전체</button>
+                                    <button class="movie-review-filter" type="button" data-scope="following" title="팔로우 계정의 관람평만 보기" aria-controls="movie-review-list" aria-pressed="false" disabled>팔로잉</button>
+                                </div>
+                            </div>
                         </div>
                         <p class="movie-review-message" role="status">관람평을 불러오는 중입니다.</p>
-                        <ul class="movie-review-list" role="list"></ul>
+                        <ul class="movie-review-list" id="movie-review-list" role="list"></ul>
                     </div>
                 </div>
                 <aside class="movie-sidebar">
@@ -263,7 +276,7 @@
                                         <svg class="stat-rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                             <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/>
                                         </svg>
-                                        8.4
+                                        4.2
                                     </strong>
                                 </div>
 
@@ -285,7 +298,7 @@
 
                     </section>
                     <div class="movie-actions">
-                        <button type="button" class="detail-like" aria-label="영화 찜하기" aria-pressed="false" disabled>
+                        <button type="button" class="detail-like" aria-label="영화 찜하기" title="영화 찜하기" aria-pressed="false" disabled>
                             <img class="detail-like-off" src="images/4_icon_heart_off.svg" alt="" width="20" height="20">
                             <img class="detail-like-on" src="images/4_icon_heart_on.svg" alt="" width="20" height="20">
                             <span class="detail-like-count">1.8k</span>

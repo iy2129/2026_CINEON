@@ -103,8 +103,13 @@ function loadReservations(samples) {
                 item.date = todayText(item.after);
             }
             list.push(item);
-        } else if (!saved.user) {
-            saved.user = item.user;
+        } else {
+            if (!saved.user) {
+                saved.user = item.user;
+            }
+            if (saved.user === item.user && item.date) {
+                saved.date = item.date;
+            }
         }
     }
     localStorage.setItem("cineon_reservations", JSON.stringify(list));
@@ -170,6 +175,7 @@ function makeWatched(data, item) {
             format: "2D"
         },
         genres: movie.genres,
+        release: movie.release,
         tags: movie.tags,
         minutes: movie.runtime,
         poster: movie.poster,

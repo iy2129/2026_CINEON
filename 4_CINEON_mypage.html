@@ -118,7 +118,7 @@
                         <header class="mypage-profile">
                             <div class="mypage-profile-card">
                                 <div class="mypage-profile-identity">
-                                    <span class="mypage-avatar" aria-hidden="true"></span>
+                                    <span class="mypage-avatar" aria-hidden="true"><img alt="" hidden></span>
                                     <div class="mypage-profile-name">
                                         <div class="mypage-profile-name-row">
                                             <p class="mypage-nickname"></p>
@@ -128,7 +128,7 @@
                                             </div>
                                         </div>
                                         <p class="mypage-followers">
-                                            <a href="#followers">팔로워 <strong>0</strong></a>
+                                            <a href="#followers">팔로워 <strong class="mypage-follower-count">0</strong></a>
                                             <a href="#following">팔로잉 <strong class="mypage-following-count">1</strong></a>
                                         </p>
                                     </div>
@@ -136,7 +136,7 @@
                                 <dl class="mypage-profile-stats" aria-label="프로필 활동">
                                     <div><dt><a href="#bookings">예매내역</a></dt><dd id="stat-booked">0</dd></div>
                                     <div class="mypage-heart-stat">
-                                        <dt><a href="#hearts">좋아요</a></dt>
+                                        <dt><a href="#hearts">찜</a></dt>
                                         <dd class="mypage-heart-count">0</dd>
                                     </div>
                                     <div class="mypage-rating-stat">
@@ -208,9 +208,9 @@
                             </section>
                             <section class="mypage-activity-section" aria-labelledby="mypage-activity-wishes-title">
                                 <header class="mypage-activity-heading">
-                                    <h2 id="mypage-activity-wishes-title" tabindex="-1">좋아요 <span class="mypage-history-count mypage-wish-count"></span></h2>
+                                    <h2 id="mypage-activity-wishes-title" tabindex="-1">찜 <span class="mypage-history-count mypage-wish-count"></span></h2>
                                 </header>
-                                <p class="mypage-activity-empty mypage-wishes-empty">좋아요를 누른 영화가 여기에 보여요.</p>
+                                <p class="mypage-activity-empty mypage-wishes-empty">찜한 영화가 여기에 보여요.</p>
                                 <ul class="mypage-activity-posters mypage-activity-wishes"></ul>
                             </section>
                         </section>
@@ -234,22 +234,23 @@
                         </section>
                     </div>
 
+                    <section class="mypage-panel mypage-calendar-review-view" aria-labelledby="mypage-calendar-reviews-title" hidden>
+                        <header class="mypage-calendar-review-header">
+                            <h2 id="mypage-calendar-reviews-title" tabindex="-1"></h2>
+                            <a href="#calendar">‹ 캘린더</a>
+                        </header>
+                        <p class="mypage-calendar-month-empty" role="status" hidden>이 달에 관람한 영화가 없어요.</p>
+                        <div class="mypage-calendar-review-groups"></div>
+                    </section>
+
                     <section class="mypage-follow-view" aria-label="팔로우 목록" hidden>
                         <a href="#home" class="mypage-follow-back">‹ 마이페이지</a>
                         <nav class="mypage-follow-tabs" aria-label="팔로우 목록">
-                            <h2><a href="#followers">팔로워 <span>0</span></a></h2>
+                            <h2><a href="#followers">팔로워 <span class="mypage-follower-count">0</span></a></h2>
                             <h2><a href="#following">팔로잉 <span class="mypage-following-count">1</span></a></h2>
                         </nav>
                         <p class="mypage-follow-empty" role="status"></p>
                         <ul class="mypage-follow-list" aria-label="팔로잉 계정" hidden>
-                            <li>
-                                <span class="mypage-follow-avatar" aria-hidden="true">C</span>
-                                <div class="mypage-follow-account">
-                                    <strong>CINE:ON</strong>
-                                    <span>영화 소식을 전하는 시네온</span>
-                                </div>
-                                <button type="button" class="mypage-follow-button" aria-label="CINE:ON 팔로우 취소">팔로잉</button>
-                            </li>
                         </ul>
                     </section>
 

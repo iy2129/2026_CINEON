@@ -9,7 +9,9 @@ const ratingField = reviewPage.querySelector(".my-review-stars");
 const starDisplay = ratingField.querySelector(".rating-stars");
 const starOptions = ratingField.querySelector(".my-review-star-options");
 const reviewComment = reviewPage.querySelector(".my-review-comment");
-const requestedFilm = new URLSearchParams(window.location.search).get("movie");
+const reviewParams = new URLSearchParams(window.location.search);
+const requestedFilm = reviewParams.get("movie");
+const openEditorOnArrival = reviewParams.get("edit") === "1";
 let loadedReviewKey;
 
 for (let half = 1; half <= 10; half++) {
@@ -120,6 +122,10 @@ function renderReviewFilm(movie) {
     loadPersonalReview();
     reviewFilm.hidden = false;
     reviewMessage.hidden = true;
+    if (openEditorOnArrival && !reviewEditor.hidden) {
+        reviewEditor.open = true;
+        personalReviewForm.elements.comment.focus({ preventScroll: true });
+    }
 }
 
 if (!reviewPage.hidden) {
