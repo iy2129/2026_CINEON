@@ -88,21 +88,26 @@ function readPersonalReview(username, movieId) {
 }
 
 function movieWishKey(poster) {
-    return "cineon:movie-wish:" + poster;
+    const username = localStorage.getItem(authSessionKey);
+    return username ? "cineon:account-movie-wish:" + JSON.stringify([username, poster]) : null;
 }
 
 function isMovieWished(poster) {
-    const saved = localStorage.getItem(movieWishKey(poster));
-    if (saved !== null) {
-        return saved === "true";
-    }
-    const id = poster.match(/4_poster-([^.]+)\.[^.]+$/)?.[1];
-    return localStorage.getItem("cineon-like-" + poster) === "true" ||
-        Boolean(id && localStorage.getItem("cineon:movie-like:" + id) === "true");
+    const key = movieWishKey(poster);
+    return key !== null && localStorage.getItem(key) === "true";
 }
 
 function setMovieWished(poster, wished) {
-    localStorage.setItem(movieWishKey(poster), String(wished));
+    const key = movieWishKey(poster);
+    if (key === null) {
+        const pageName = window.location.pathname.split("/").pop();
+        sessionStorage.setItem("cineon_after_login", pageName + window.location.search + window.location.hash);
+        window.location.href = loginLink.href;
+        return false;
+    }
+
+    localStorage.setItem(key, String(wished));
+    return true;
 }
 
 function showAuthMessage(text) {
@@ -154,7 +159,6 @@ function updateAccountMenu() {
     }
 }
 
-// 웹 스토리지에는 실습용 비밀번호 원문 대신 비교용 해시를 저장합니다.
 function hashDemoPassword(username, password) {
     const bytes = new TextEncoder().encode(username + "\n" + password);
     return crypto.subtle.digest("SHA-256", bytes).then(function (hash) {

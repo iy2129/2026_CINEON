@@ -92,7 +92,6 @@ mypageContent.addEventListener("click", function (event) {
     const profileId = button.dataset.profileId;
     const followed = readFollowedProfileIds(followUsername);
     localStorage.setItem(followProfileStorageKey(followUsername, profileId), String(!followed.has(profileId)));
-    // 현재 목록에서 바로 다시 팔로우할 수 있도록 이 행을 남긴다.
     updateFollowing(readFollowedProfileIds(followUsername));
 });
 
@@ -192,8 +191,12 @@ new ResizeObserver(function () {
     document.body.style.setProperty("--mypage-logo-edge", right - left + "px");
 }).observe(mypageLogo);
 
+function mypageRouteHash(hash) {
+    return hash.startsWith("#watched/") ? "#watched" : hash;
+}
+
 function renderMypageRoute() {
-    const hash = window.location.hash;
+    const hash = mypageRouteHash(window.location.hash);
     const calendarReviewMonth = hash.match(/^#calendar-reviews-(\d{4})-(0[1-9]|1[0-2])$/);
     const showCalendarReviews = Boolean(calendarReviewMonth);
     const showFollowers = hash === "#followers";
@@ -442,7 +445,12 @@ function getValidPersonalReview(username, movieId) {
 function renderRatings() {
     const username = localStorage.getItem(authSessionKey);
     const ratings = [];
+    const reviewedMovieIds = new Set();
     for (const movie of username ? historyMovies : []) {
+        if (reviewedMovieIds.has(movie.id)) {
+            continue;
+        }
+        reviewedMovieIds.add(movie.id);
         const review = getValidPersonalReview(username, movie.id);
         if (review) {
             ratings.push({ movie, review });
@@ -463,7 +471,6 @@ function renderRatings() {
             const liked = JSON.parse(localStorage.getItem("cineon:review-likes:" + movie.id));
             likes = Number(Array.isArray(liked) && liked.includes("own:" + username));
         } catch {
-            // 저장된 좋아요 정보가 손상된 경우에도 관람평을 표시한다.
         }
         const row = document.createElement("li");
         row.appendChild(makeReviewCard({
@@ -522,30 +529,26 @@ function renderWishes() {
     }));
 }
 
-function makeHistoryPoster(movie) {
-    const href = "#"; // 예매 내역 페이지가 완성되면 연결할 경로
+function makeHistoryPoster(movie, index) {
+    const href = movie.reservationId ? "#watched/" + encodeURIComponent(movie.reservationId) : "#watched";
     const row = makeMovieTile(movie, href);
     const link = row.querySelector("a");
     const image = row.querySelector(".mypage-tile-poster");
-    image.title = "예매 내역 보기";
-    if (href === "#") {
-        link.addEventListener("click", function (event) {
-            event.preventDefault();
-        });
-    }
+    link.title = movie.reservationId ? "예매 상세 보기" : "관람 내역 보기";
+    image.title = link.title;
     const ticket = movie.ticket;
     if (!ticket) {
         return row;
     }
 
     const title = row.querySelector("strong");
-    title.id = "mypage-history-film-" + movie.id;
+    title.id = "mypage-history-film-" + index;
     link.setAttribute("aria-labelledby", title.id);
     const frame = document.createElement("figure");
     frame.className = "mypage-history-poster";
     const overlay = document.createElement("figcaption");
     overlay.className = "mypage-ticket-overlay";
-    overlay.id = "mypage-ticket-" + movie.id;
+    overlay.id = "mypage-ticket-" + index;
     link.setAttribute("aria-describedby", overlay.id);
 
     const start = Date.parse(movie.date + "T" + ticket.start + ":00Z");
@@ -611,7 +614,6 @@ function updatePosterRows() {
     if (!posterList.clientWidth) {
         return;
     }
-    // auto-fill로 계산된 그리드 열 개수만큼 한 줄에 표시한다.
     const columns = getComputedStyle(posterList).gridTemplateColumns.split(" ").length;
     const posters = Array.from(posterList.children).slice(0, -1);
     const slots = columns * visiblePosterRows;
@@ -687,7 +689,6 @@ function layoutTags(list = tagList) {
 
 function findTagPosition(size, width, positions, index) {
     const gap = 4;
-    // 중심부터 바깥으로 이동하며 이미 놓인 버튼 영역과 겹치지 않는 위치를 찾는다.
     for (let step = 0; step < 360; step++) {
         const angle = step * 0.2 + index * 2.4 + 0.45;
         const radius = step * 0.65;

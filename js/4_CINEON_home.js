@@ -81,6 +81,7 @@ function refreshHomeHearts() {
 
 window.addEventListener("storage", refreshHomeHearts);
 window.addEventListener("pageshow", refreshHomeHearts);
+menuLogout.addEventListener("click", refreshHomeHearts);
 
 function setupSlider(section, makeCard = makeMovieCard) {
     const list = section.querySelector(".movie-list");
@@ -121,13 +122,6 @@ function setupSlider(section, makeCard = makeMovieCard) {
 const showRanking = setupSlider(ranking);
 const reviewSlider = document.querySelector(".review-slider");
 const showReviews = setupSlider(reviewSlider, movie => makeReviewCard(movie));
-
-function likeText(likes) {
-    if (likes >= 1000) {
-        return Math.round(likes / 100) / 10 + "k";
-    }
-    return String(likes);
-}
 
 function makeHomeMovie(movie, reviews) {
     let review = null;

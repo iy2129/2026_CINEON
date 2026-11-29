@@ -51,16 +51,15 @@
         </nav>
 
 
-        <main data-movie-id="chiikawa">
-            <div class="movie-layout">
+        <main class="movie-detail-page">
+            <p class="movie-load-status" role="status">영화 정보를 불러오는 중입니다.</p>
+            <p class="movie-load-error" hidden><a href="4_CINEON_index.html">메인으로 돌아가기</a></p>
+            <noscript><p>영화 상세 정보를 보려면 JavaScript를 켜 주세요.</p></noscript>
+            <div class="movie-layout" hidden>
                 <div class="movie-content">
                     <section class="movie-poster-section">
                         <figure class="movie-poster">
-                            <img
-                            src="images/4_poster-chiikawa.jpg"
-                            alt="극장판 치이카와: 인어 섬의 비밀 포스터. 푸른 바다와 초록빛 섬을 배경으로 치이카와와 친구들이 모여 있다."
-                            title="극장판 치이카와: 인어 섬의 비밀 포스터"
-                            >
+                            <img alt="">
                         </figure>
                     </section>
                     <div class="movie-tabs-start" aria-hidden="true"></div>
@@ -100,12 +99,17 @@
                             <div class="container">
 
                                 <span class="movie-section-anchor" id="movie-clips"></span>
-                                <h2 class="section-heading">무비클립</h2>
-
+                                <h2 class="section-heading">무비클립<span class="movie-clip-count"></span></h2>
                                 <div class="trailer-list"></div>
-
+                                <template class="movie-clip-template">
+                                    <figure class="trailer-card">
+                                        <a class="trailer-preview" target="_blank" rel="noopener" title="무비클립 재생하기">
+                                            <img alt=""><span class="play-button">▶</span>
+                                        </a>
+                                        <figcaption></figcaption>
+                                    </figure>
+                                </template>
                             </div>
-
                         </section>
                         <section id="stillcuts" class="stillcut-section">
                             <hr class="movie-section-divider">
@@ -114,8 +118,24 @@
                                 <h2 class="section-heading">포스터/스틸컷 <span class="stillcut-count"></span></h2>
                                 <div class="stillcut-gallery">
                                     <div class="stillcut-grid"></div>
+                                    <template class="movie-stillcut-template">
+                                        <a class="stillcut-link" target="_blank" rel="noopener" title="이미지 보기 (새 탭 열림)"><img alt=""></a>
+                                    </template>
                                 </div>
                             </div>
+                        </section>
+                        <section class="movie-series-section" aria-labelledby="movie-series-title" hidden>
+                            <h2 class="section-heading" id="movie-series-title"></h2>
+                            <ul class="movie-series-list"></ul>
+                            <template class="movie-series-template">
+                                <li>
+                                    <div class="movie-series-poster">
+                                        <img alt="" loading="lazy">
+                                    </div>
+                                    <h3 class="movie-series-title"></h3>
+                                    <time></time>
+                                </li>
+                            </template>
                         </section>
                     </div>
                     <div class="movie-review-panel" id="movie-panel-reviews" role="tabpanel" aria-labelledby="movie-tab-reviews" tabindex="0" hidden>
@@ -158,17 +178,17 @@
                     </div>
                 </div>
                 <aside class="movie-sidebar">
-                    <h1 class="sidebar-title"><img class="movie-grade" src="images/4_icon_all.svg" alt="전체관람가"><span class="movie-detail-title"></span></h1>
-                    <p class="movie-meta"><span class="movie-detail-release"></span><span class="movie-detail-runtime"></span><span class="meta-grade">전체관람가</span><span>116.2만명</span></p>
+                    <h1 class="sidebar-title"><img class="movie-grade" alt=""><span class="movie-title-text"></span></h1>
+                    <p class="movie-meta"><span class="movie-release"></span><span class="movie-runtime"></span><span class="meta-grade"></span><span class="movie-audience-summary"></span></p>
                     <section class="movie-detail-section">
 
                         <div class="container">
 
 
                             <div class="movie-detail-box">
-                                <div class="detail-row"><strong class="detail-label">장르</strong><p class="detail-content"><span class="movie-detail-genres"></span> / 일본</p></div>
-                                <div class="detail-row"><strong class="detail-label">감독</strong><p class="detail-content"><a href="#" class="person-name" title="감독 정보 보기">오이카와 케이</a></p></div>
-                                <div class="detail-row"><strong class="detail-label">출연</strong><p class="detail-content"><a href="#" class="person-name" title="출연진 정보 보기">아오키 하루카</a>, <a href="#" class="person-name" title="출연진 정보 보기">타나카 마코토</a>, <a href="#" class="person-name" title="출연진 정보 보기">오자와 아리</a></p></div>
+                                <div class="detail-row"><strong class="detail-label">장르</strong><p class="detail-content movie-genres"></p></div>
+                                <div class="detail-row"><strong class="detail-label">감독</strong><p class="detail-content movie-director"></p></div>
+                                <div class="detail-row"><strong class="detail-label">출연</strong><p class="detail-content movie-cast"></p></div>
                             </div>
 
                         </div>
@@ -186,20 +206,20 @@
                                         <svg class="stat-rating-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                             <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/>
                                         </svg>
-                                        <span class="movie-detail-rating"></span>
+                                        <span class="movie-rating-value"></span>
                                     </strong>
                                 </div>
 
                                 <div class="stat-item">
                                     <span class="stat-label">예매율</span>
-                                    <strong class="stat-value">20.1%</strong>
+                                    <strong class="stat-value movie-booking-rate"></strong>
                                 </div>
 
                                 <div class="stat-item">
                                     <span class="stat-label">누적관객수
 
                                     </span>
-                                    <strong class="stat-value">1,161,527명</strong>
+                                    <strong class="stat-value movie-audience-total"></strong>
                                 </div>
 
                             </div>
@@ -211,7 +231,7 @@
                         <button type="button" class="detail-like" aria-label="영화 찜하기" title="영화 찜하기" aria-pressed="false" disabled>
                             <img class="detail-like-off" src="images/4_icon_heart_off.svg" alt="" width="20" height="20">
                             <img class="detail-like-on" src="images/4_icon_heart_on.svg" alt="" width="20" height="20">
-                            <span class="detail-like-count">2.3k</span>
+                            <span class="detail-like-count"></span>
                         </button>
                         <button type="button" class="share-button" title="영화 공유하기"><img src="images/4_icon_share.svg" alt="영화 공유하기" width="24" height="24"></button>
                         <a href="4_CINEON_timetable.html" class="btn-booking sidebar-booking" title="영화 예매하기">예매하기</a>
@@ -223,14 +243,6 @@
         <footer class="site-footer" data-shared-footer></footer>
 
         <script src="js/4_CINEON_auth.js"></script>
-        <script>
-            document.querySelector(".sidebar-booking").addEventListener("click", () => {
-                localStorage.setItem("cineon_selectedMovie", "chiikawa");
-            });
-            document.querySelector(".share-button").addEventListener("click", () => {
-                prompt("아래 주소를 복사해서 공유해 보세요.", location.href);
-            });
-        </script>
     </body>
 
 </html>

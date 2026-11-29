@@ -165,13 +165,19 @@ function priceText(item) {
     return text;
 }
 
-function drawTickets(state) {
+function drawTickets(state, reservationHash = "") {
     const tickets = getTickets(state);
+    const selectedTicket = reservationHash && tickets.find(ticket =>
+        "#watched/" + encodeURIComponent(ticket.item.id) === reservationHash
+    );
     const empties = {
         booked: `예매한 영화가 없습니다. <a href="4_CINEON_timetable.html">상영시간표 보러 가기</a>`,
         watched: "아직 관람한 영화가 없습니다.",
         canceled: "취소한 예매가 없습니다."
     };
+    if (reservationHash && !selectedTicket) {
+        booking_msg.innerText = "해당 예매를 찾을 수 없습니다. 관람 내역 목록을 표시합니다.";
+    }
 
     if (tickets.length === 0) {
         ticket_list.innerHTML = `<li class="my-empty">${empties[state]}</li>`;
@@ -179,13 +185,13 @@ function drawTickets(state) {
     }
 
     let html = "";
-    for (const ticket of tickets) {
+    for (const ticket of selectedTicket ? [selectedTicket] : tickets) {
         let badge = "";
         if (state === "booked") {
             badge = dayBadge(ticket);
         }
         html += `
-            <li class="ticket ${state}">
+            <li class="ticket ${state}"${selectedTicket ? ' tabindex="-1"' : ""}>
                 <img class="t-poster" src="${ticket.movie.poster}" alt="${ticket.movie.title} 포스터" width="90" height="128">
                 <div class="t-info">
                     <p class="t-title">${badge}${ageIcon(ticket.movie.age, 18)}${ticket.movie.title}</p>
@@ -201,6 +207,9 @@ function drawTickets(state) {
             </li>`;
     }
     ticket_list.innerHTML = html;
+    if (selectedTicket) {
+        ticket_list.firstElementChild.focus({ preventScroll: true });
+    }
 }
 
 function drawCounts() {
@@ -376,7 +385,8 @@ document.getElementById("point-filter").addEventListener("change", drawPoints);
 document.getElementById("coupon-filter").addEventListener("change", drawCoupons);
 
 function drawRoute() {
-    const hash = location.hash;
+    const currentHash = location.hash;
+    const hash = mypageRouteHash(currentHash);
     let found = false;
 
     for (const section of my_sections) {
@@ -407,7 +417,7 @@ function drawRoute() {
     if (hash === "#bookings") {
         drawTickets("booked");
     } else if (hash === "#watched") {
-        drawTickets("watched");
+        drawTickets("watched", hash === currentHash ? "" : currentHash);
     } else if (hash === "#canceled") {
         drawTickets("canceled");
     }

@@ -192,6 +192,13 @@ function requireLogin(back_page) {
     return false;
 }
 
+function likeText(likes) {
+    if (likes >= 1000) {
+        return Math.round(likes / 100) / 10 + "k";
+    }
+    return String(likes);
+}
+
 function daysAgo(date) {
     const today = new Date(todayText(0) + "T00:00");
     const day = new Date(date + "T00:00");
@@ -282,6 +289,7 @@ function makeWatched(data, item) {
         id: movie.id,
         title: movie.title,
         date: item.date,
+        reservationId: item.id,
         ticket: {
             start: start,
             auditorium: theater.name + " " + schedule.screen,
