@@ -15,28 +15,71 @@ const followView = document.querySelector(".mypage-follow-view");
 const followTabs = document.querySelectorAll(".mypage-follow-tabs a");
 const followList = document.querySelector(".mypage-follow-list");
 const followEmpty = document.querySelector(".mypage-follow-empty");
-const followButton = document.querySelector(".mypage-follow-button");
 const followingCounts = document.querySelectorAll(".mypage-following-count");
 const followUsername = localStorage.getItem(authSessionKey);
-const followStorageKey = "cineon-follow-official-" + followUsername;
-let isFollowing = !followUsername || localStorage.getItem(followStorageKey) !== "false";
+const followerProfiles = followUsername === "hamada"
+    ? followProfiles.filter(profile => profile.id !== officialAccountId)
+    : [];
 
-function updateFollowing() {
-    for (const count of followingCounts) {
-        count.textContent = isFollowing ? "1" : "0";
-    }
-    followButton.textContent = isFollowing ? "팔로잉" : "팔로우";
-    followButton.setAttribute("aria-label", isFollowing ? "CINE:ON 팔로우 취소" : "CINE:ON 팔로우");
-    followButton.classList.toggle("is-following", isFollowing);
+for (const count of document.querySelectorAll(".mypage-follower-count")) {
+    count.textContent = followerProfiles.length;
 }
 
-followButton.addEventListener("click", function () {
-    isFollowing = !isFollowing;
-    if (followUsername) {
-        localStorage.setItem(followStorageKey, String(isFollowing));
+function updateFollowing(followed) {
+    for (const count of followingCounts) {
+        count.textContent = followed.size;
     }
+    for (const button of followList.querySelectorAll(".mypage-follow-button")) {
+        const profile = followProfiles.find(item => item.id === button.dataset.profileId);
+        const isFollowing = followed.has(profile.id);
+        button.textContent = isFollowing ? "팔로잉" : "팔로우";
+        button.setAttribute("aria-label", profile.name + (isFollowing ? " 팔로우 취소" : " 팔로우"));
+        button.classList.toggle("is-following", isFollowing);
+    }
+}
+
+function renderFollowList(profiles) {
+    followList.replaceChildren();
+    for (const profile of profiles) {
+        const row = document.createElement("li");
+        const avatar = document.createElement(profile.avatar ? "img" : "span");
+        avatar.className = "mypage-follow-avatar";
+        if (profile.avatar) {
+            avatar.src = profile.avatar;
+            avatar.alt = "";
+        } else {
+            avatar.textContent = "C";
+            avatar.setAttribute("aria-hidden", "true");
+        }
+        const account = document.createElement("div");
+        account.className = "mypage-follow-account";
+        const name = document.createElement("strong");
+        name.textContent = profile.name;
+        account.appendChild(name);
+        if (profile.description) {
+            const description = document.createElement("span");
+            description.textContent = profile.description;
+            account.appendChild(description);
+        }
+        const button = document.createElement("button");
+        button.className = "mypage-follow-button";
+        button.type = "button";
+        button.dataset.profileId = profile.id;
+        row.append(avatar, account, button);
+        followList.appendChild(row);
+    }
+}
+
+followList.addEventListener("click", function (event) {
+    const button = event.target.closest(".mypage-follow-button");
+    if (!button || !followUsername) {
+        return;
+    }
+    const profileId = button.dataset.profileId;
+    const followed = readFollowedProfileIds(followUsername);
+    localStorage.setItem(followProfileStorageKey(followUsername, profileId), String(!followed.has(profileId)));
     // 현재 목록에서 바로 다시 팔로우할 수 있도록 이 행을 남긴다.
-    updateFollowing();
+    updateFollowing(readFollowedProfileIds(followUsername));
 });
 
 new ResizeObserver(function () {
@@ -47,6 +90,8 @@ new ResizeObserver(function () {
 
 function renderMypageRoute() {
     const hash = window.location.hash;
+    const calendarReviewMonth = hash.match(/^#calendar-reviews-(\d{4})-(0[1-9]|1[0-2])$/);
+    const showCalendarReviews = Boolean(calendarReviewMonth);
     const showFollowers = hash === "#followers";
     const showFollowing = hash === "#following";
     const showFollow = showFollowers || showFollowing;
@@ -71,9 +116,19 @@ function renderMypageRoute() {
         }
     }
 
-    profileView.hidden = showService || showFollow;
+    profileView.hidden = showService || showFollow || showCalendarReviews;
     followView.hidden = !showFollow;
-    followList.hidden = !showFollowing || !isFollowing;
+    calendarReviewView.hidden = !showCalendarReviews;
+    const followed = followUsername ? readFollowedProfileIds(followUsername) : new Set();
+    if (showFollow) {
+        const profiles = showFollowers ? followerProfiles : followProfiles.filter(profile => followed.has(profile.id));
+        followList.setAttribute("aria-label", showFollowers ? "팔로워 계정" : "팔로잉 계정");
+        renderFollowList(profiles);
+        followList.hidden = profiles.length === 0;
+    } else {
+        followList.hidden = true;
+    }
+    updateFollowing(followed);
     followEmpty.hidden = !showFollow || !followList.hidden;
     followEmpty.textContent = showFollowers ? "아직 팔로워가 없어요." : "아직 팔로잉하는 계정이 없어요.";
     for (const tab of followTabs) {
@@ -103,7 +158,12 @@ function renderMypageRoute() {
         tab.tabIndex = selected ? 0 : -1;
         document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected || showRatings;
     }
-    if (enteringFollow) {
+    if (showCalendarReviews) {
+        month = new Date(calendarReviewMonth[1] + "-" + calendarReviewMonth[2] + "-01T00:00:00");
+        renderCalendar();
+        calendarReviewTitle.focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+    } else if (enteringFollow) {
         followView.querySelector("[aria-current]").focus({ preventScroll: true });
         window.scrollTo({ top: 0 });
     } else if (showRatings || showHearts) {
@@ -147,8 +207,6 @@ mypageTabBar.addEventListener("keydown", function (event) {
 });
 
 window.addEventListener("hashchange", renderMypageRoute);
-updateFollowing();
-renderMypageRoute();
 
 const genreList = document.querySelector(".mypage-genres");
 const posterList = document.querySelector(".mypage-posters");
@@ -175,6 +233,11 @@ const ratingsEmpty = ratingsSection.querySelector(".mypage-ratings-empty");
 const ratingCount = document.querySelector(".mypage-rating-count");
 const monthLabel = document.querySelector(".mypage-month");
 const calendarDays = document.querySelector(".mypage-calendar-days");
+const calendarReviewView = document.querySelector(".mypage-calendar-review-view");
+const calendarReviewTitle = document.getElementById("mypage-calendar-reviews-title");
+const calendarMonthEmpty = calendarReviewView.querySelector(".mypage-calendar-month-empty");
+const calendarReviewGroups = document.querySelector(".mypage-calendar-review-groups");
+const calendarMoviesByDate = new Map();
 let month = new Date();
 let historyMovies = [];
 let wishMovies;
@@ -240,18 +303,27 @@ function makeMovieTile(movie, href, rating) {
     return row;
 }
 
+function getValidPersonalReview(username, movieId) {
+    if (!username) {
+        return null;
+    }
+    try {
+        const review = readPersonalReview(username, movieId);
+        const rating = review?.rating;
+        return Number.isInteger(rating * 2) && Number.isFinite(rating) &&
+            rating >= 0.5 && rating <= 5 ? review : null;
+    } catch {
+        return null;
+    }
+}
+
 function renderRatings() {
     const username = localStorage.getItem(authSessionKey);
     const ratings = [];
     for (const movie of username ? historyMovies : []) {
-        try {
-            const review = readPersonalReview(username, movie.id);
-            if (review && Number.isFinite(review.rating) && Number.isInteger(review.rating * 2) &&
-                review.rating >= 0.5 && review.rating <= 5) {
-                ratings.push({ movie, review });
-            }
-        } catch {
-            // 손상된 평가 한 건 때문에 다른 평가의 표시를 막지 않는다.
+        const review = getValidPersonalReview(username, movie.id);
+        if (review) {
+            ratings.push({ movie, review });
         }
     }
 
@@ -570,13 +642,89 @@ function renderHistory() {
     renderTags();
 }
 
+function makeCalendarReview(movie, review) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.className = "mypage-calendar-review-link";
+    link.href = movieReviewHref(movie.id);
+    const film = document.createElement("div");
+    film.className = "mypage-calendar-review-film";
+    const poster = document.createElement("img");
+    poster.src = movie.poster;
+    poster.alt = "";
+    const details = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = movie.title;
+    const meta = document.createElement("span");
+    meta.className = "mypage-calendar-review-meta";
+    meta.textContent = movie.release ? "영화 · " + movie.release.slice(0, 4) : "영화";
+    details.append(title, meta);
+    if (review) {
+        const score = document.createElement("span");
+        score.className = "mypage-activity-score";
+        score.textContent = review.rating.toFixed(1);
+        score.setAttribute("aria-label", "별점 " + review.rating + "점");
+        details.appendChild(score);
+    }
+    film.append(poster, details);
+    link.appendChild(film);
+    item.appendChild(link);
+    if (review?.comment?.trim()) {
+        const comment = document.createElement("p");
+        comment.className = "mypage-calendar-review-comment";
+        comment.textContent = review.comment;
+        link.appendChild(comment);
+    } else if (!review) {
+        const empty = document.createElement("p");
+        empty.className = "mypage-calendar-review-empty";
+        empty.textContent = "아직 남긴 평가가 없어요.";
+        item.appendChild(empty);
+    }
+    return item;
+}
+
+function renderCalendarReviews() {
+    if (calendarReviewView.hidden) {
+        return;
+    }
+    calendarReviewTitle.textContent = (month.getMonth() + 1) + "월 관람 기록";
+    calendarReviewGroups.replaceChildren();
+    calendarMonthEmpty.hidden = calendarMoviesByDate.size > 0;
+    const username = localStorage.getItem(authSessionKey);
+    const dates = [...calendarMoviesByDate.keys()].sort();
+    for (const date of dates) {
+        const movies = calendarMoviesByDate.get(date);
+        const group = document.createElement("section");
+        group.className = "mypage-calendar-day";
+        const heading = document.createElement("h3");
+        heading.id = "mypage-calendar-review-" + date;
+        heading.textContent = new Date(date + "T00:00:00").toLocaleDateString("ko-KR", {
+            month: "long",
+            day: "numeric"
+        });
+        group.setAttribute("aria-labelledby", heading.id);
+        const count = document.createElement("p");
+        count.className = "mypage-calendar-day-count";
+        count.textContent = movies.length + "편 감상했어요.";
+        const list = document.createElement("ul");
+        list.className = "mypage-calendar-reviews";
+        list.setAttribute("role", "list");
+        list.append(...movies.map(movie => makeCalendarReview(movie, getValidPersonalReview(username, movie.id))));
+        group.append(heading, count, list);
+        calendarReviewGroups.appendChild(group);
+    }
+}
+
 function makeCalendarPoster(date, movies) {
-    const tile = document.createElement("div");
+    const tile = document.createElement("button");
     const titles = movies.map(movie => movie.title).join(", ");
+    tile.type = "button";
     tile.className = "mypage-calendar-day-poster";
     tile.title = date.replaceAll("-", ".") + " · " + titles;
-    tile.setAttribute("role", "img");
     tile.setAttribute("aria-label", date + " 관람 영화 " + movies.length + "편, " + titles);
+    tile.addEventListener("click", function () {
+        window.location.hash = "calendar-reviews-" + date.slice(0, 7);
+    });
 
     const stack = document.createElement("span");
     stack.className = "mypage-calendar-stack";
@@ -607,12 +755,12 @@ function renderCalendar() {
     const movies = historyMovies.filter(function (movie) {
         return movie.date.startsWith(monthPrefix + "-");
     });
-    const moviesByDate = new Map();
+    calendarMoviesByDate.clear();
     for (const movie of movies) {
-        if (!moviesByDate.has(movie.date)) {
-            moviesByDate.set(movie.date, []);
+        if (!calendarMoviesByDate.has(movie.date)) {
+            calendarMoviesByDate.set(movie.date, []);
         }
-        moviesByDate.get(movie.date).push(movie);
+        calendarMoviesByDate.get(movie.date).push(movie);
     }
     const firstDay = new Date(year, monthIndex, 1).getDay();
     const dayCount = new Date(year, monthIndex + 1, 0).getDate();
@@ -627,7 +775,7 @@ function renderCalendar() {
     for (let day = 1; day <= dayCount; day++) {
         const cell = document.createElement("li");
         const date = monthPrefix + "-" + String(day).padStart(2, "0");
-        const dayMovies = moviesByDate.get(date);
+        const dayMovies = calendarMoviesByDate.get(date);
         const isToday = todayInMonth && day === today.getDate();
         if (dayMovies) {
             const tile = makeCalendarPoster(date, dayMovies);
@@ -644,6 +792,7 @@ function renderCalendar() {
         }
         calendarDays.appendChild(cell);
     }
+    renderCalendarReviews();
 }
 
 function changeMonth(offset) {
@@ -659,6 +808,7 @@ document.querySelector(".mypage-month-next").addEventListener("click", function 
 });
 
 renderCalendar();
+renderMypageRoute();
 fetch("data/4_CINEON_movies.json")
     .then(function (response) {
         if (!response.ok) {
@@ -671,7 +821,7 @@ fetch("data/4_CINEON_movies.json")
         renderWishes();
     })
     .catch(function (error) {
-        console.warn("좋아요 영화 목록을 불러오지 못했습니다.", error);
+        console.warn("찜한 영화 목록을 불러오지 못했습니다.", error);
     });
 
 loadWatched()
@@ -694,10 +844,12 @@ window.addEventListener("pageshow", function (event) {
     if (event.persisted) {
         renderRatings();
         renderWishes();
+        renderCalendarReviews();
     }
 });
 
 window.addEventListener("storage", function () {
     renderRatings();
     renderWishes();
+    renderCalendarReviews();
 });

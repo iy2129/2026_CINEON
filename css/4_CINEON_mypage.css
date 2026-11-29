@@ -99,7 +99,14 @@ body.mypage-page {
     color: #626262;
     font-size: 14px;
     line-height: 1.5;
+    text-decoration: none;
+    text-underline-offset: 4px;
     transition: color 160ms ease;
+}
+
+.mypage-menu a:hover,
+.mypage-menu a:focus-visible {
+    text-decoration: underline;
 }
 
 .mypage-menu a:hover,
@@ -182,9 +189,24 @@ body.mypage-page {
     display: block;
     flex: 0 0 72px;
     height: 72px;
+    overflow: hidden;
     border-radius: 50%;
     background: #f4f4f5;
     color: #a2a2a5;
+}
+
+.mypage-avatar img {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #e8e5dc;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+.mypage-avatar:has(img:not([hidden]))::before,
+.mypage-avatar:has(img:not([hidden]))::after {
+    content: none;
 }
 
 .mypage-avatar::before,
@@ -309,6 +331,13 @@ body.mypage-page {
     background: #292929;
     color: white;
     font-weight: 700;
+}
+
+img.mypage-follow-avatar {
+    width: 44px;
+    box-sizing: border-box;
+    border: 1px solid #e8e5dc;
+    object-fit: cover;
 }
 
 .mypage-follow-account {
@@ -983,6 +1012,11 @@ body.mypage-page {
     display: block;
     width: min(86%, 96px);
     aspect-ratio: 2 / 3;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
 }
 
 .mypage-calendar-stack {
@@ -1034,6 +1068,103 @@ body.mypage-page {
     color: #fff;
     font-size: 11px;
     line-height: 18px;
+}
+
+.mypage-calendar-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.mypage-calendar-review-header h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.mypage-calendar-review-header a,
+.mypage-calendar-month-empty {
+    color: #626262;
+    font-size: 14px;
+}
+
+.mypage-calendar-review-header a {
+    text-decoration: none;
+}
+
+.mypage-calendar-review-header a:hover {
+    text-decoration: underline;
+}
+
+.mypage-calendar-day + .mypage-calendar-day {
+    margin-top: 32px;
+}
+
+.mypage-calendar-day h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.mypage-calendar-day-count {
+    margin: 4px 0 16px;
+    color: #626262;
+    font-size: 15px;
+}
+
+.mypage-calendar-reviews li + li {
+    margin-top: 16px;
+}
+
+.mypage-calendar-review-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.mypage-calendar-review-film {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.mypage-calendar-review-film img {
+    width: 54px;
+    aspect-ratio: 2 / 3;
+    flex-shrink: 0;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.mypage-calendar-review-meta {
+    display: block;
+    margin-top: 3px;
+    color: #626262;
+    font-size: 13px;
+}
+
+.mypage-calendar-review-comment,
+.mypage-calendar-review-empty {
+    margin: 8px 0 0;
+    color: #626262;
+    font-size: 14px;
+}
+
+.mypage-calendar-review-comment {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mypage-calendar-review-comment::after {
+    content: "›";
 }
 
 .mypage-visually-hidden {

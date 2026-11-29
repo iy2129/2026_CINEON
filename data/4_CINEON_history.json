@@ -148,6 +148,18 @@
       "coupon_amount": 3000
     },
     {
+      "id": "CN4477",
+      "user": "hamada",
+      "schedule": "age-sinchon-1",
+      "date": "2026-11-27",
+      "seats": ["C4"],
+      "people": { "adult": 1, "teen": 0, "elder": 0, "senior": 0 },
+      "price": 14000,
+      "paid": 14000,
+      "booked": "2026-11-15",
+      "canceled": false
+    },
+    {
       "id": "CN3633",
       "user": "hamada",
       "schedule": "odyssey-suwon-3",
@@ -160,6 +172,18 @@
       "canceled": false
     },
     {
+      "id": "CN4266",
+      "user": "hamada",
+      "schedule": "chiikawa-gangnam-2",
+      "date": "2026-11-22",
+      "seats": ["D5"],
+      "people": { "adult": 1, "teen": 0, "elder": 0, "senior": 0 },
+      "price": 14000,
+      "paid": 14000,
+      "booked": "2026-11-19",
+      "canceled": false
+    },
+    {
       "id": "CN3844",
       "user": "hamada",
       "schedule": "guardians-seomyeon-2",
@@ -169,6 +193,18 @@
       "price": 14000,
       "paid": 14000,
       "booked": "2026-11-26",
+      "canceled": false
+    },
+    {
+      "id": "CN4688",
+      "user": "hamada",
+      "schedule": "lookback-sinchon-2",
+      "date": "2026-11-27",
+      "seats": ["D5"],
+      "people": { "adult": 1, "teen": 0, "elder": 0, "senior": 0 },
+      "price": 14000,
+      "paid": 14000,
+      "booked": "2026-11-25",
       "canceled": false
     },
     {

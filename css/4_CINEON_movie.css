@@ -219,6 +219,10 @@ main p {
 }
 
 .movie-review-write {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
     width: 100%;
     min-height: 46px;
     padding: 8px 16px;
@@ -228,10 +232,121 @@ main p {
     color: #555;
     font: inherit;
     font-weight: 600;
+    text-decoration: none;
+}
+
+.movie-review-write:hover {
+    background-color: #f7f7f8;
 }
 
 .movie-review-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     margin: 28px 0 32px;
+}
+
+.movie-review-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+}
+
+.movie-review-filters {
+    display: flex;
+    gap: 4px;
+}
+
+.movie-review-filter {
+    min-height: 28px;
+    padding: 2px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: #efeff0;
+    color: #686868;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.movie-review-filter[aria-pressed="false"]:not(:disabled):hover {
+    background: #e5e5e6;
+}
+
+.movie-review-filter[aria-pressed="true"] {
+    background: #171717;
+    color: #fff;
+    font-weight: 700;
+}
+
+.movie-review-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #686868;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.movie-review-sort:not(:disabled):hover {
+    background: #eaeaea;
+}
+
+.movie-review-sort-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: #303030;
+}
+
+.movie-review-sort-icon > span {
+    position: relative;
+    width: 8px;
+    height: 16px;
+}
+
+.movie-review-sort-down {
+    transform: rotate(180deg);
+}
+
+.movie-review-sort-icon > span::before {
+    content: "";
+    position: absolute;
+    inset: 3px auto 0 3px;
+    width: 2px;
+    background: currentColor;
+}
+
+.movie-review-sort-icon > span::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 1px;
+    box-sizing: border-box;
+    width: 6px;
+    height: 6px;
+    border-top: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.movie-review-sort[data-order="latest"] .movie-review-sort-up::before,
+.movie-review-sort[data-order="recommended"] .movie-review-sort-down::before {
+    background: repeating-linear-gradient(to bottom, currentColor 0 3px, transparent 3px 5px);
 }
 
 .movie-review-summary h2 {
@@ -296,8 +411,15 @@ main .movie-review-message {
     font-size: 13px;
 }
 
+.movie-review-reactions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+}
+
 .movie-review-score,
-.movie-review-stats {
+.movie-review-like {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -313,13 +435,49 @@ main .movie-review-message {
 }
 
 main .movie-review-text {
-    margin: 16px 0 12px;
+    margin: 16px 0 0;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
 }
 
-.movie-review-stats {
+.movie-review-like {
+    min-height: 30px;
+    min-width: 44px;
+    padding: 3px 4px;
+    border: 0;
+    background: transparent;
     color: #555;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.movie-review-like:hover {
+    color: #242424;
+}
+
+.movie-review-like[aria-pressed="true"] {
+    color: var(--cineon-booking-color);
+}
+
+.movie-review-like-icon,
+.movie-review-like-icon-filled {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.movie-review-like-icon {
+    background: currentColor;
+    mask: url("../images/4_icon_thumb_up.svg") center / contain no-repeat;
+}
+
+.movie-review-like-icon-filled {
+    fill: currentColor;
+}
+
+.movie-review-like[aria-pressed="true"] .movie-review-like-icon,
+.movie-review-like[aria-pressed="false"] .movie-review-like-icon-filled {
+    display: none;
 }
 
 .sidebar-title {
