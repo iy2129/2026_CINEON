@@ -162,12 +162,12 @@ function fetchMovieJson(path) {
 }
 
 eventMessage.textContent = "이벤트를 불러오는 중입니다.";
-fetchMovieJson("data/4_CINEON_movie_events.json")
+fetchMovieJson("data/4_CINEON_data.json")
     .then(function (data) {
-        if (!data || !Array.isArray(data[movieId])) {
+        if (!data.events || !Array.isArray(data.events[movieId])) {
             throw new Error("영화별 이벤트 목록이 없습니다.");
         }
-        renderEvents(data[movieId]);
+        renderEvents(data.events[movieId]);
     })
     .catch(function (error) {
         eventList.replaceChildren();
@@ -335,8 +335,9 @@ function setupMovieSeries() {
 
     const list = section.querySelector(".movie-series-list");
     const template = section.querySelector(".movie-series-template");
-    fetchMovieJson("data/4_CINEON_movie_series.json")
-        .then(function (movies) {
+    fetchMovieJson("data/4_CINEON_data.json")
+        .then(function (data) {
+            const movies = data.series;
             if (!Array.isArray(movies) || movies.length === 0) {
                 return;
             }
@@ -448,7 +449,6 @@ function setupMovieReviews() {
     const sortButton = panel.querySelector(".movie-review-sort");
     const sortLabel = sortButton.firstElementChild;
     const filterButtons = panel.querySelectorAll(".movie-review-filter");
-    const pageName = window.location.pathname.split("/").pop();
     const reviewLikesKey = "cineon:review-likes:" + movieId;
     let reviews = [];
     let sortByLikes = false;
@@ -539,14 +539,14 @@ function setupMovieReviews() {
         });
     }
 
-    fetchMovieJson("data/4_CINEON_movies.json")
-        .then(function (movies) {
-            const movie = movies.now.find(function (item) {
-                return item.detail === pageName;
-            });
-            reviews = [...(movie?.additionalReviews || [])];
-            if (movie?.review) {
-                reviews.unshift(movie.review);
+    fetchMovieJson("data/4_CINEON_history.json")
+        .then(function (history) {
+            reviews = [];
+            for (const review of history.reviews) {
+                if (review.movie === movieId) {
+                    review.daysAgo = daysAgo(review.date);
+                    reviews.push(review);
+                }
             }
             renderReviews();
             for (const button of filterButtons) {

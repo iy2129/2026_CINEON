@@ -37,20 +37,23 @@ function hasItem(list, value) {
     return false;
 }
 
-function ageIcon(age, size) {
-    let file = "4_icon_19.svg";
-    let text = "청소년 이용불가";
+function ageFile(age) {
+    return "images/4_icon_" + age + ".svg";
+}
+
+function ageText(age) {
     if (age === "all") {
-        file = "4_icon_all.svg";
-        text = "전체 이용가";
+        return "전체 이용가";
     } else if (age === "12") {
-        file = "4_icon_12.svg";
-        text = "12세 이용가";
+        return "12세 이용가";
     } else if (age === "15") {
-        file = "4_icon_15.svg";
-        text = "15세 이용가";
+        return "15세 이용가";
     }
-    return `<img class="age" src="images/${file}" alt="${text}" width="${size}" height="${size}">`;
+    return "청소년 이용불가";
+}
+
+function ageIcon(age, size) {
+    return `<img class="age" src="${ageFile(age)}" alt="${ageText(age)}" width="${size}" height="${size}">`;
 }
 
 function addDemoSchedule(list) {
@@ -86,6 +89,12 @@ function requireLogin(back_page) {
     sessionStorage.setItem("cineon_after_login", back_page);
     location.href = "4_CINEON_login.html";
     return false;
+}
+
+function daysAgo(date) {
+    const today = new Date(todayText(0) + "T00:00");
+    const day = new Date(date + "T00:00");
+    return Math.round((today.getTime() - day.getTime()) / 86400000);
 }
 
 function todayText(plus) {
